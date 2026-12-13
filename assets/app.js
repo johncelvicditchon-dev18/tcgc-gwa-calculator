@@ -149,7 +149,7 @@
             data-field="subject"
             type="text"
             value="${escapeHtml(row.subject)}"
-            placeholder="e.g. Understanding the Self"
+            placeholder="Subject ${label}"
             aria-label="Subject ${label}"
             autocomplete="off"
             spellcheck="false"

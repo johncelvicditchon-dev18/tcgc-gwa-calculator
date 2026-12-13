@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>tcgc-gwa-calculator</title>
+  <meta name="description" content="A clean, unit-weighted General Weighted Average (GWA) calculator for Tangub City Global College students. Add subjects, units, and grades on the 1.00–5.00 scale." />
+  <meta name="theme-color" content="#0a3f2a" />
+  <meta name="color-scheme" content="light" />
+  <link rel="icon" type="image/png" href="assets/tcgc-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#calculator">Skip to calculator</a>
+
+  <div class="topstrip">
+    <div class="shell topstrip-inner">
+      <span class="topstrip-item">Tangub City Global College</span>
+      <span class="topstrip-dot" aria-hidden="true"></span>
+      <span>Student Academic Tools</span>
+      <span class="topstrip-spacer"></span>
+      <span class="topstrip-note">1.00 – 5.00 Grading Scale</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./" aria-label="Tangub City Global College GWA Calculator home">
+        <img class="brand-logo" src="assets/tcgc-logo.png" alt="Tangub City Global College seal" width="52" height="52" />
+        <span class="brand-text">
+          <span class="brand-name">Tangub City Global College</span>
+          <span class="brand-sub">GWA Calculator</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <button class="btn btn-primary" id="sampleBtn" type="button" aria-label="Load sample subjects">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3.5l1.7 4.3 4.3 1.7-4.3 1.7L12 15.5l-1.7-4.3L6 9.5l4.3-1.7z" />
+            <path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />
+            <path d="M5 16l.6 1.5L7 18l-1.4.5L5 20l-.6-1.5L3 18l1.4-.5z" />
+          </svg>
+          <span class="btn-sample-label">Load sample</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell main">
+    <div class="layout">
+      <section class="card calc-card" id="calculator" aria-labelledby="calcTitle">
+        <div class="card-head">
+          <div class="card-head-text">
+            <h2 id="calcTitle">Subject grades</h2>
+            <p class="card-sub">Units may include decimals such as 1.5 or 2.5. Grades follow the 1.00 – 5.00 scale.</p>
+          </div>
+          <div class="head-tools">
+            <span class="count-pill" id="countPill">0 of 1 graded</span>
+            <span class="save-flag" id="saveFlag" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
+              <span id="saveFlagText">Saved</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="col-head" aria-hidden="true">
+          <span>Subject</span>
+          <span class="col-center">Units</span>
+          <span class="col-center">Grade</span>
+          <span></span>
+        </div>
+
+        <div class="rows" id="rows"></div>
+        <div class="panel-status" id="panelStatus" role="status" aria-live="polite"></div>
+
+        <div class="card-foot">
+          <button class="btn btn-add" id="addBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Add subject
+          </button>
+          <p class="hint">Tip: press <kbd>Enter</kbd> in the grade field to add the next subject.</p>
+          <button class="btn btn-danger-link" id="clearBtn" type="button">Clear all</button>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card summary-card" aria-labelledby="gwaLabel">
+          <div class="summary-top">
+            <p class="summary-label" id="gwaLabel">Computed GWA</p>
+            <span class="badge" id="statusBadge" data-tone="neutral">Awaiting grades</span>
+          </div>
+
+          <div class="gwa-display">
+            <span class="gwa-number" id="gwaValue">—</span>
+            <span class="gwa-denom">/ 5.00</span>
+          </div>
+          <p class="gwa-detail" id="gwaDetail">Add a grade to see your weighted average.</p>
+
+          <div class="scale" aria-hidden="true">
+            <div class="scale-track">
+              <span class="scale-marker" id="scaleMarker"></span>
+            </div>
+            <div class="scale-labels">
+              <span>1.00</span>
+              <span>3.00 · passing</span>
+              <span>5.00</span>
+            </div>
+          </div>
+
+          <dl class="stats">
+            <div class="stat">
+              <dt>Total units</dt>
+              <dd id="statUnits">0</dd>
+            </div>
+            <div class="stat">
+              <dt>Subjects</dt>
+              <dd id="statSubjects">0</dd>
+            </div>
+            <div class="stat">
+              <dt>Quality points</dt>
+              <dd id="statPoints">0.00</dd>
+            </div>
+          </dl>
+
+          <p class="formula"><span class="formula-label">GWA</span> = Σ(grade × units) ÷ Σ units</p>
+          <p class="summary-notice" id="summaryNotice" hidden></p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-brand">Tangub City Global College <span aria-hidden="true">·</span> GWA Calculator</p>
+      <p class="footer-note">This tool performs a unit-weighted computation for reference only. Official academic records are issued by the Office of the Registrar.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

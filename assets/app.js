@@ -1,0 +1,558 @@
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'tcgc-gwa-calculator-v1';
+  const MAX_UNITS = 30;
+  const GRADE_MIN = 1;
+  const GRADE_MAX = 5;
+  const MAX_ROWS = 40;
+
+  const rowsEl = document.getElementById('rows');
+  const countPill = document.getElementById('countPill');
+  const saveFlag = document.getElementById('saveFlag');
+  const saveFlagText = document.getElementById('saveFlagText');
+  const panelStatus = document.getElementById('panelStatus');
+  const gwaValue = document.getElementById('gwaValue');
+  const gwaDetail = document.getElementById('gwaDetail');
+  const statusBadge = document.getElementById('statusBadge');
+  const scaleMarker = document.getElementById('scaleMarker');
+  const statUnits = document.getElementById('statUnits');
+  const statSubjects = document.getElementById('statSubjects');
+  const statPoints = document.getElementById('statPoints');
+  const summaryNotice = document.getElementById('summaryNotice');
+  const toastEl = document.getElementById('toast');
+
+  const addBtn = document.getElementById('addBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const sampleBtn = document.getElementById('sampleBtn');
+
+  const SAMPLE_ROWS = [
+    { subject: 'Understanding the Self', units: '3', grade: '1.50' },
+    { subject: 'Mathematics in the Modern World', units: '3', grade: '1.75' },
+    { subject: 'Purposive Communication', units: '3', grade: '1.25' },
+    { subject: 'Computer Programming 1', units: '2', grade: '1.10' },
+    { subject: 'Physical Education 1', units: '2', grade: '1.00' },
+    { subject: 'NSTP 1', units: '3', grade: '1.40' }
+  ];
+
+  let rows = [];
+  let idCounter = 0;
+  let saveTimer = null;
+  let flagTimer = null;
+  let toastTimer = null;
+
+  /* ---------------------------------------------------------
+     Model helpers
+     --------------------------------------------------------- */
+
+  const newId = () => `r${++idCounter}`;
+
+  function makeRow(data = {}) {
+    return {
+      id: newId(),
+      subject: data.subject != null ? String(data.subject) : '',
+      units: data.units != null ? String(data.units) : '3',
+      grade: data.grade != null ? String(data.grade) : '',
+      touched: { units: false, grade: false }
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.rows) || parsed.rows.length === 0) return null;
+      return parsed;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function persist() {
+    try {
+      const payload = {
+        rows: rows.map((row) => ({
+          subject: row.subject,
+          units: row.units,
+          grade: row.grade
+        }))
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  /* ---------------------------------------------------------
+     Parsing & validation
+     --------------------------------------------------------- */
+
+  function toNumber(raw) {
+    if (raw == null) return NaN;
+    const cleaned = String(raw).trim().replace(/\s+/g, '').replace(',', '.');
+    if (!cleaned) return NaN;
+    if (!/^\d*\.?\d*$/.test(cleaned)) return NaN;
+    const value = Number(cleaned);
+    return Number.isFinite(value) ? value : NaN;
+  }
+
+  function validateUnits(raw) {
+    const text = String(raw ?? '').trim();
+    if (!text) return { ok: false, empty: true, message: 'Required' };
+    const value = toNumber(text);
+    if (Number.isNaN(value)) return { ok: false, empty: false, message: 'Numbers only' };
+    if (value <= 0) return { ok: false, empty: false, message: 'Must be above 0' };
+    if (value > MAX_UNITS) return { ok: false, empty: false, message: `Max ${MAX_UNITS}` };
+    return { ok: true, value };
+  }
+
+  function validateGrade(raw) {
+    const text = String(raw ?? '').trim();
+    if (!text) return { ok: false, empty: true, message: 'Required' };
+    const value = toNumber(text);
+    if (Number.isNaN(value) || value < GRADE_MIN || value > GRADE_MAX) {
+      return { ok: false, empty: false, message: 'Use 1.00 – 5.00' };
+    }
+    return { ok: true, value };
+  }
+
+  function formatUnits(value) {
+    return String(Math.round(value * 100) / 100);
+  }
+
+  /* ---------------------------------------------------------
+     Rendering
+     --------------------------------------------------------- */
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function rowTemplate(row, index) {
+    const label = index + 1;
+    return `
+      <div class="row" data-id="${row.id}">
+        <div class="field field-subject">
+          <label class="mobile-label" for="subj-${row.id}">Subject</label>
+          <input
+            class="input"
+            id="subj-${row.id}"
+            data-field="subject"
+            type="text"
+            value="${escapeHtml(row.subject)}"
+            placeholder="e.g. Understanding the Self"
+            aria-label="Subject ${label}"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="80"
+          />
+        </div>
+        <div class="field field-units">
+          <label class="mobile-label" for="units-${row.id}">Units</label>
+          <input
+            class="input"
+            id="units-${row.id}"
+            data-field="units"
+            type="text"
+            inputmode="decimal"
+            value="${escapeHtml(row.units)}"
+            placeholder="3"
+            aria-label="Units for subject ${label}"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="5"
+          />
+          <span class="field-msg" data-msg="units"></span>
+        </div>
+        <div class="field field-grade">
+          <label class="mobile-label" for="grade-${row.id}">Grade</label>
+          <input
+            class="input"
+            id="grade-${row.id}"
+            data-field="grade"
+            type="text"
+            inputmode="decimal"
+            value="${escapeHtml(row.grade)}"
+            placeholder="1.25"
+            aria-label="Final grade for subject ${label}"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="5"
+          />
+          <span class="field-msg" data-msg="grade"></span>
+        </div>
+        <button class="del" type="button" data-action="delete" aria-label="Remove subject ${label}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18" />
+            <path d="M8 6V3.5h8V6" />
+            <path d="M5.5 6l1 14.5h11l1-14.5" />
+            <path d="M10 10.5v6M14 10.5v6" />
+          </svg>
+        </button>
+      </div>`;
+  }
+
+  function render(focusTarget) {
+    rowsEl.innerHTML = rows.map(rowTemplate).join('');
+    rows.forEach((row) => {
+      const rowEl = rowsEl.querySelector(`.row[data-id="${row.id}"]`);
+      if (rowEl) updateRowUI(rowEl, row);
+    });
+    updateSummary();
+
+    if (focusTarget) {
+      const target = rowsEl.querySelector(
+        `.row[data-id="${focusTarget.id}"] [data-field="${focusTarget.field}"]`
+      );
+      if (target) {
+        target.focus();
+        if (typeof target.select === 'function') target.select();
+      }
+    }
+  }
+
+  function updateRowUI(rowEl, row) {
+    ['units', 'grade'].forEach((field) => {
+      const input = rowEl.querySelector(`[data-field="${field}"]`);
+      const message = rowEl.querySelector(`[data-msg="${field}"]`);
+      if (!input) return;
+
+      const result = field === 'units' ? validateUnits(row.units) : validateGrade(row.grade);
+      const raw = String(row[field]).trim();
+      const otherRaw = field === 'units' ? String(row.grade).trim() : '';
+      const showError =
+        !result.ok && (row.touched[field] || raw !== '' || otherRaw !== '');
+
+      input.classList.toggle('is-invalid', showError);
+      input.setAttribute('aria-invalid', showError ? 'true' : 'false');
+      if (message) message.textContent = showError ? result.message : '';
+    });
+  }
+
+  /* ---------------------------------------------------------
+     Computation
+     --------------------------------------------------------- */
+
+  function computeStats() {
+    let units = 0;
+    let points = 0;
+    let graded = 0;
+    let pending = 0;
+    let invalid = 0;
+
+    rows.forEach((row) => {
+      const unitsResult = validateUnits(row.units);
+      const gradeResult = validateGrade(row.grade);
+
+      if (unitsResult.ok && gradeResult.ok) {
+        units += unitsResult.value;
+        points += unitsResult.value * gradeResult.value;
+        graded += 1;
+        return;
+      }
+
+      // Rows without a grade yet are simply awaiting input.
+      if (gradeResult.empty && (unitsResult.ok || unitsResult.empty)) {
+        pending += 1;
+        return;
+      }
+
+      invalid += 1;
+    });
+
+    const gwa = units > 0 ? points / units : null;
+    return { units, points, graded, pending, invalid, gwa };
+  }
+
+  function standingFor(gwa) {
+    if (gwa === null) return { label: 'Awaiting grades', tone: 'neutral' };
+    if (gwa > 3) return { label: 'Failed', tone: 'danger' };
+    if (gwa <= 1.2) return { label: 'With Highest Honors', tone: 'gold' };
+    if (gwa <= 1.45) return { label: 'With High Honors', tone: 'gold' };
+    if (gwa <= 1.75) return { label: 'With Honors', tone: 'gold' };
+    return { label: 'Passed', tone: 'success' };
+  }
+
+  function updateSummary() {
+    const stats = computeStats();
+    const hasGwa = stats.gwa !== null;
+    const rounded = hasGwa ? Math.round(stats.gwa * 1000) / 1000 : null;
+
+    // Count pill
+    if (stats.graded === rows.length) {
+      countPill.textContent = `${rows.length} subject${rows.length === 1 ? '' : 's'}`;
+    } else {
+      countPill.textContent = `${stats.graded} of ${rows.length} graded`;
+    }
+
+    // GWA display
+    if (hasGwa) {
+      const display = rounded.toFixed(3);
+      if (gwaValue.textContent !== display) {
+        gwaValue.textContent = display;
+        gwaValue.classList.remove('is-pop');
+        // Restart the pop animation.
+        void gwaValue.offsetWidth;
+        gwaValue.classList.add('is-pop');
+      }
+      gwaValue.classList.remove('is-placeholder');
+      gwaDetail.textContent =
+        stats.graded === rows.length
+          ? `Weighted across ${stats.graded} subject${stats.graded === 1 ? '' : 's'} and ${formatUnits(stats.units)} total units.`
+          : `Weighted across ${stats.graded} of ${rows.length} subjects and ${formatUnits(stats.units)} total units.`;
+    } else {
+      gwaValue.textContent = '—';
+      gwaValue.classList.add('is-placeholder');
+      gwaValue.classList.remove('is-pop');
+      gwaDetail.textContent = 'Add a grade to see your weighted average.';
+    }
+
+    // Standing badge
+    const standing = standingFor(rounded);
+    statusBadge.textContent = standing.label;
+    statusBadge.dataset.tone = standing.tone;
+
+    // Scale marker
+    if (hasGwa) {
+      const ratio = Math.min(Math.max((rounded - GRADE_MIN) / (GRADE_MAX - GRADE_MIN), 0), 1);
+      scaleMarker.style.left = `${(ratio * 100).toFixed(2)}%`;
+      scaleMarker.classList.add('is-visible');
+    } else {
+      scaleMarker.classList.remove('is-visible');
+    }
+
+    // Stats
+    statUnits.textContent = hasGwa ? formatUnits(stats.units) : '0';
+    statSubjects.textContent = String(stats.graded);
+    statPoints.textContent = hasGwa ? stats.points.toFixed(2) : '0.00';
+
+    // Notices
+    if (stats.invalid > 0) {
+      const noun = stats.invalid === 1 ? 'entry is' : 'entries are';
+      summaryNotice.textContent = `${stats.invalid} ${noun} excluded from the total — check the highlighted grades and units.`;
+      summaryNotice.hidden = false;
+      panelStatus.textContent = `${stats.invalid} ${noun} excluded. Fix the highlighted fields to include ${stats.invalid === 1 ? 'it' : 'them'}.`;
+    } else {
+      summaryNotice.hidden = true;
+      summaryNotice.textContent = '';
+      panelStatus.textContent = '';
+    }
+  }
+
+  /* ---------------------------------------------------------
+     Persistence feedback
+     --------------------------------------------------------- */
+
+  function scheduleSave() {
+    saveFlag.classList.add('is-visible');
+    saveFlagText.textContent = 'Saving…';
+    clearTimeout(saveTimer);
+    clearTimeout(flagTimer);
+
+    saveTimer = window.setTimeout(() => {
+      const ok = persist();
+      saveFlagText.textContent = ok ? 'Saved' : 'Not saved';
+      flagTimer = window.setTimeout(() => {
+        saveFlag.classList.remove('is-visible');
+      }, 1600);
+    }, 450);
+  }
+
+  function saveNow() {
+    const ok = persist();
+    saveFlag.classList.add('is-visible');
+    saveFlagText.textContent = ok ? 'Saved' : 'Not saved';
+    clearTimeout(flagTimer);
+    flagTimer = window.setTimeout(() => {
+      saveFlag.classList.remove('is-visible');
+    }, 1800);
+  }
+
+  /* ---------------------------------------------------------
+     Toast
+     --------------------------------------------------------- */
+
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toastEl.classList.remove('is-visible');
+    }, 2400);
+  }
+
+  /* ---------------------------------------------------------
+     Row operations
+     --------------------------------------------------------- */
+
+  function addRow(options = {}) {
+    if (rows.length >= MAX_ROWS) {
+      toast(`You can add up to ${MAX_ROWS} subjects at a time.`);
+      return;
+    }
+    const row = makeRow();
+    rows.push(row);
+    render({ id: row.id, field: 'subject' });
+    if (!options.silent) toast('New subject added.');
+  }
+
+  function removeRow(id) {
+    const index = rows.findIndex((row) => row.id === id);
+    if (index === -1) return;
+
+    if (rows.length === 1) {
+      rows[0] = makeRow();
+      render({ id: rows[0].id, field: 'subject' });
+      toast('Subject cleared.');
+      scheduleSave();
+      return;
+    }
+
+    rows.splice(index, 1);
+    render();
+    saveNow();
+  }
+
+  function clearAll() {
+    const hasContent = rows.some(
+      (row) => row.subject.trim() !== '' || row.grade.trim() !== '' || row.units !== '3'
+    );
+    if (hasContent && !window.confirm('Clear all subjects and grades? This cannot be undone.')) {
+      return;
+    }
+    rows = [makeRow()];
+    render({ id: rows[0].id, field: 'subject' });
+    saveNow();
+    toast('All subjects cleared.');
+  }
+
+  function loadSample() {
+    const hasContent = rows.some(
+      (row) => row.subject.trim() !== '' || row.grade.trim() !== '' || row.units !== '3'
+    );
+    if (hasContent && !window.confirm('Replace the current subjects with the sample set?')) {
+      return;
+    }
+    rows = SAMPLE_ROWS.map((item) => makeRow(item));
+    render();
+    saveNow();
+    toast('Sample subjects loaded. Edit or clear them anytime.');
+  }
+
+  function focusRow(id, field) {
+    const target = rowsEl.querySelector(`.row[data-id="${id}"] [data-field="${field}"]`);
+    if (target) {
+      target.focus();
+      if (typeof target.select === 'function') target.select();
+    }
+  }
+
+  /* ---------------------------------------------------------
+     Events
+     --------------------------------------------------------- */
+
+  rowsEl.addEventListener('input', (event) => {
+    const input = event.target.closest('input[data-field]');
+    if (!input) return;
+
+    const rowEl = input.closest('.row');
+    const row = rows.find((item) => item.id === rowEl.dataset.id);
+    if (!row) return;
+
+    const field = input.dataset.field;
+    row[field] = input.value;
+
+    if (field === 'units' || field === 'grade') {
+      row.touched[field] = true;
+      updateRowUI(rowEl, row);
+    }
+
+    updateSummary();
+    scheduleSave();
+  });
+
+  rowsEl.addEventListener('focusout', (event) => {
+    const input = event.target.closest('input[data-field]');
+    if (!input) return;
+
+    const rowEl = input.closest('.row');
+    const row = rows.find((item) => item.id === rowEl.dataset.id);
+    if (!row) return;
+
+    const field = input.dataset.field;
+    if (field !== 'units' && field !== 'grade') return;
+
+    row.touched[field] = true;
+
+    const result = field === 'units' ? validateUnits(row[field]) : validateGrade(row[field]);
+    if (result.ok) {
+      // Normalise on blur so entries look consistent.
+      const normalised = field === 'units'
+        ? String(Math.round(result.value * 100) / 100)
+        : result.value.toFixed(2);
+      row[field] = normalised;
+      input.value = normalised;
+    }
+
+    updateRowUI(rowEl, row);
+    updateSummary();
+    scheduleSave();
+  });
+
+  rowsEl.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-action="delete"]');
+    if (!button) return;
+    const rowEl = button.closest('.row');
+    if (!rowEl) return;
+    removeRow(rowEl.dataset.id);
+  });
+
+  rowsEl.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    const input = event.target.closest('input[data-field]');
+    if (!input || input.dataset.field !== 'grade') return;
+
+    const rowEl = input.closest('.row');
+    const row = rows.find((item) => item.id === rowEl.dataset.id);
+    if (!row) return;
+
+    const unitsResult = validateUnits(row.units);
+    const gradeResult = validateGrade(row.grade);
+    if (!unitsResult.ok || !gradeResult.ok) return;
+
+    event.preventDefault();
+    if (rows.length >= MAX_ROWS) {
+      toast(`You can add up to ${MAX_ROWS} subjects at a time.`);
+      return;
+    }
+    addRow();
+  });
+
+  addBtn.addEventListener('click', () => addRow());
+  clearBtn.addEventListener('click', clearAll);
+  sampleBtn.addEventListener('click', loadSample);
+
+  /* ---------------------------------------------------------
+     Boot
+     --------------------------------------------------------- */
+
+  const saved = loadState();
+  if (saved) {
+    rows = saved.rows.slice(0, MAX_ROWS).map((item) =>
+      makeRow({
+        subject: item && item.subject,
+        units: item && item.units,
+        grade: item && item.grade
+      })
+    );
+  }
+  if (rows.length === 0) rows = [makeRow()];
+
+  render();
+})();

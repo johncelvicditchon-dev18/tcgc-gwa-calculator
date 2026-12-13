@@ -13,7 +13,7 @@ Built as a small, dependency-free static web app — no build step, no server re
 - **Standing indicator** — shows Passed, Failed, or the indicative honors band.
 - **Summary panel** — GWA, total units, subject count, and quality points.
 - **Automatic saving** — your entries are stored in `localStorage` on your device.
-- **Keyboard friendly** — press `Enter` in the grade field to add the next subject.
+- **Keyboard friendly** — press `Enter` in the units field to add the next subject.
 - **Responsive design** - works on desktop, tablet, and mobile; on phones each subject stays on a single line (subject, units, grade) with a sticky GWA bar so your last result stays visible while you scroll.
 - **Sample data** — load a sample set to try it out.
 

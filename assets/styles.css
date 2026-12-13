@@ -26,7 +26,7 @@
   --shadow-sm: 0 1px 2px rgba(20, 30, 22, 0.05);
   --shadow-md: 0 18px 40px -24px rgba(16, 40, 26, 0.28), 0 2px 6px rgba(16, 40, 26, 0.04);
   --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --row-cols: minmax(0, 1fr) 96px 108px 44px;
+  --row-cols: minmax(0, 1fr) 108px 96px 44px;
 }
 
 *,
@@ -288,8 +288,6 @@ img {
 }
 
 .btn-calc {
-  order: 1;
-  margin-left: auto;
   padding-inline: 20px;
   font-size: 14px;
 }
@@ -311,6 +309,7 @@ img {
   background: transparent;
   color: #6d786f;
   padding: 0 6px;
+  margin-left: auto;
   min-height: var(--tap);
   font-weight: 600;
   touch-action: manipulation;
@@ -611,7 +610,6 @@ img {
 }
 
 .hint {
-  order: 2;
   flex: 1 1 100%;
   min-width: 0;
   font-size: 11.5px;
@@ -1022,7 +1020,7 @@ img {
   /* One line per subject on phones: subject | units | grade | delete */
   .row {
     position: relative;
-    grid-template-columns: minmax(0, 1fr) 58px 70px var(--tap);
+    grid-template-columns: minmax(0, 1fr) 70px 58px var(--tap);
     column-gap: 8px;
     row-gap: 4px;
     align-items: end;
@@ -1050,11 +1048,11 @@ img {
     grid-column: 1;
   }
 
-  .field-units > * {
+  .field-grade > * {
     grid-column: 2;
   }
 
-  .field-grade > * {
+  .field-units > * {
     grid-column: 3;
   }
 
@@ -1108,22 +1106,28 @@ img {
   }
 
   .btn-calc {
-    order: 1;
-    flex: 1 1 100%;
+    order: 2;
+    flex: 1 1 0;
+    min-width: 0;
     margin-left: 0;
+    padding-inline: 10px;
     min-height: 48px;
-    font-size: 14.5px;
+    font-size: 13px;
   }
 
   .btn-add {
-    order: 2;
-    flex: 1;
+    order: 1;
+    flex: 1 1 0;
     min-width: 0;
+    padding-inline: 10px;
+    font-size: 13px;
   }
 
   .btn-danger-link {
     order: 3;
-    margin-left: auto;
+    flex: 1 1 100%;
+    margin-left: 0;
+    justify-content: center;
   }
 
   .hint {
@@ -1303,12 +1307,12 @@ img {
     font-size: 11px;
   }
 
-  .btn-primary {
+  .header-actions .btn-primary {
     width: var(--tap);
     padding: 0;
   }
 
-  .btn-primary .btn-sample-label {
+  .header-actions .btn-primary .btn-sample-label {
     display: none;
   }
 
@@ -1326,13 +1330,20 @@ img {
   }
 
   .row {
-    grid-template-columns: minmax(0, 1fr) 50px 60px var(--tap);
+    grid-template-columns: minmax(0, 1fr) 60px 50px var(--tap);
     column-gap: 6px;
     padding: 10px;
   }
 
   .card-foot {
     padding: 12px;
+  }
+
+  .btn-add,
+  .btn-calc {
+    padding-inline: 6px;
+    gap: 5px;
+    font-size: 12.5px;
   }
 
   .panel-status {
@@ -1374,6 +1385,14 @@ img {
     max-width: 48%;
     padding: 4px 8px;
     font-size: 9.5px;
+  }
+}
+
+/* Tiny phones: drop button icons so both labels stay on one line */
+@media (max-width: 345px) {
+  .btn-add svg,
+  .btn-calc svg {
+    display: none;
   }
 }
 

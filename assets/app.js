@@ -162,6 +162,25 @@
             maxlength="80"
           />
         </div>
+        <div class="field field-grade">
+          <label class="mobile-label is-center" for="grade-${row.id}">Grade</label>
+          <input
+            class="input"
+            id="grade-${row.id}"
+            data-field="grade"
+            type="text"
+            inputmode="decimal"
+            value="${escapeHtml(row.grade)}"
+            placeholder="1.10"
+            aria-label="Final grade for subject ${label}"
+            aria-describedby="grade-msg-${row.id}"
+            autocomplete="off"
+            enterkeyhint="next"
+            spellcheck="false"
+            maxlength="5"
+          />
+          <span class="field-msg" id="grade-msg-${row.id}" data-msg="grade"></span>
+        </div>
         <div class="field field-units">
           <label class="mobile-label is-center" for="units-${row.id}">Units</label>
           <input
@@ -175,30 +194,11 @@
             aria-label="Units for subject ${label}"
             aria-describedby="units-msg-${row.id}"
             autocomplete="off"
-            enterkeyhint="next"
-            spellcheck="false"
-            maxlength="5"
-          />
-          <span class="field-msg" id="units-msg-${row.id}" data-msg="units"></span>
-        </div>
-        <div class="field field-grade">
-          <label class="mobile-label is-center" for="grade-${row.id}">Grade</label>
-          <input
-            class="input"
-            id="grade-${row.id}"
-            data-field="grade"
-            type="text"
-            inputmode="decimal"
-            value="${escapeHtml(row.grade)}"
-            placeholder="1.25"
-            aria-label="Final grade for subject ${label}"
-            aria-describedby="grade-msg-${row.id}"
-            autocomplete="off"
             enterkeyhint="done"
             spellcheck="false"
             maxlength="5"
           />
-          <span class="field-msg" id="grade-msg-${row.id}" data-msg="grade"></span>
+          <span class="field-msg" id="units-msg-${row.id}" data-msg="units"></span>
         </div>
         <button class="del" type="button" data-action="delete" aria-label="Remove subject ${label}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -615,11 +615,21 @@
   rowsEl.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter') return;
     const input = event.target.closest('input[data-field]');
-    if (!input || input.dataset.field !== 'grade') return;
+    if (!input) return;
 
     const rowEl = input.closest('.row');
     const row = rows.find((item) => item.id === rowEl.dataset.id);
     if (!row) return;
+
+    // Grade is followed by units in the row, so Enter moves to units.
+    if (input.dataset.field === 'grade') {
+      event.preventDefault();
+      const unitsInput = rowEl.querySelector('[data-field="units"]');
+      if (unitsInput) unitsInput.focus();
+      return;
+    }
+
+    if (input.dataset.field !== 'units') return;
 
     const unitsResult = validateUnits(row.units);
     const gradeResult = validateGrade(row.grade);

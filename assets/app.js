@@ -152,12 +152,14 @@
             placeholder="Subject ${label}"
             aria-label="Subject ${label}"
             autocomplete="off"
+            autocapitalize="words"
+            enterkeyhint="next"
             spellcheck="false"
             maxlength="80"
           />
         </div>
         <div class="field field-units">
-          <label class="mobile-label" for="units-${row.id}">Units</label>
+          <label class="mobile-label is-center" for="units-${row.id}">Units</label>
           <input
             class="input"
             id="units-${row.id}"
@@ -167,14 +169,16 @@
             value="${escapeHtml(row.units)}"
             placeholder="3"
             aria-label="Units for subject ${label}"
+            aria-describedby="units-msg-${row.id}"
             autocomplete="off"
+            enterkeyhint="next"
             spellcheck="false"
             maxlength="5"
           />
-          <span class="field-msg" data-msg="units"></span>
+          <span class="field-msg" id="units-msg-${row.id}" data-msg="units"></span>
         </div>
         <div class="field field-grade">
-          <label class="mobile-label" for="grade-${row.id}">Grade</label>
+          <label class="mobile-label is-center" for="grade-${row.id}">Grade</label>
           <input
             class="input"
             id="grade-${row.id}"
@@ -184,11 +188,13 @@
             value="${escapeHtml(row.grade)}"
             placeholder="1.25"
             aria-label="Final grade for subject ${label}"
+            aria-describedby="grade-msg-${row.id}"
             autocomplete="off"
+            enterkeyhint="done"
             spellcheck="false"
             maxlength="5"
           />
-          <span class="field-msg" data-msg="grade"></span>
+          <span class="field-msg" id="grade-msg-${row.id}" data-msg="grade"></span>
         </div>
         <button class="del" type="button" data-action="delete" aria-label="Remove subject ${label}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

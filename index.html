@@ -36,21 +36,25 @@
         </span>
       </a>
       <div class="header-actions">
-        <button class="btn btn-primary" id="sampleBtn" type="button" aria-label="Load sample subjects">
+        <button class="btn btn-primary" id="sampleBtn" type="button" aria-label="Load sample subjects" title="Load sample subjects">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3.5l1.7 4.3 4.3 1.7-4.3 1.7L12 15.5l-1.7-4.3L6 9.5l4.3-1.7z" />
             <path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />
             <path d="M5 16l.6 1.5L7 18l-1.4.5L5 20l-.6-1.5L3 18l1.4-.5z" />
           </svg>
-          <span class="btn-sample-label">Load sample</span>
+          <span class="btn-sample-label">
+            <span class="label-long">Load sample</span>
+            <span class="label-short">Sample</span>
+          </span>
         </button>
       </div>
     </div>
   </header>
 
   <main class="shell main">
+    <h1 class="sr-only">Tangub City Global College GWA Calculator</h1>
     <div class="layout">
-      <section class="card calc-card" id="calculator" aria-labelledby="calcTitle">
+      <section class="card calc-card" id="calculator" tabindex="-1" aria-labelledby="calcTitle">
         <div class="card-head">
           <div class="card-head-text">
             <h2 id="calcTitle">Subject grades</h2>

@@ -28,6 +28,8 @@
   const addBtn = document.getElementById('addBtn');
   const clearBtn = document.getElementById('clearBtn');
   const sampleBtn = document.getElementById('sampleBtn');
+  const calcBtn = document.getElementById('calcBtn');
+  const calcBtnLabel = document.getElementById('calcBtnLabel');
 
   const SAMPLE_ROWS = [
     { subject: 'Understanding the Self', units: '3', grade: '1.50' },
@@ -43,6 +45,8 @@
   let saveTimer = null;
   let flagTimer = null;
   let toastTimer = null;
+  let hasCalculated = false;
+  let isDirty = false;
 
   /* ---------------------------------------------------------
      Model helpers
@@ -213,7 +217,7 @@
       const rowEl = rowsEl.querySelector(`.row[data-id="${row.id}"]`);
       if (rowEl) updateRowUI(rowEl, row);
     });
-    updateSummary();
+    updateCountPill();
 
     if (focusTarget) {
       const target = rowsEl.querySelector(
@@ -223,6 +227,23 @@
         target.focus();
         if (typeof target.select === 'function') target.select();
       }
+    }
+  }
+
+  function gradedCount() {
+    return rows.reduce((count, row) => {
+      const unitsOk = validateUnits(row.units).ok;
+      const gradeOk = validateGrade(row.grade).ok;
+      return unitsOk && gradeOk ? count + 1 : count;
+    }, 0);
+  }
+
+  function updateCountPill() {
+    const graded = gradedCount();
+    if (graded === rows.length) {
+      countPill.textContent = `${rows.length} subject${rows.length === 1 ? '' : 's'}`;
+    } else {
+      countPill.textContent = `${graded} of ${rows.length} graded`;
     }
   }
 
@@ -302,12 +323,7 @@
     const hasGwa = stats.gwa !== null;
     const rounded = hasGwa ? Math.round(stats.gwa * 1000) / 1000 : null;
 
-    // Count pill
-    if (stats.graded === rows.length) {
-      countPill.textContent = `${rows.length} subject${rows.length === 1 ? '' : 's'}`;
-    } else {
-      countPill.textContent = `${stats.graded} of ${rows.length} graded`;
-    }
+    updateCountPill();
 
     // GWA display
     if (hasGwa) {
@@ -361,11 +377,64 @@
       const noun = stats.invalid === 1 ? 'entry is' : 'entries are';
       summaryNotice.textContent = `${stats.invalid} ${noun} excluded from the total — check the highlighted grades and units.`;
       summaryNotice.hidden = false;
+      panelStatus.dataset.tone = 'error';
       panelStatus.textContent = `${stats.invalid} ${noun} excluded. Fix the highlighted fields to include ${stats.invalid === 1 ? 'it' : 'them'}.`;
     } else {
       summaryNotice.hidden = true;
       summaryNotice.textContent = '';
+      delete panelStatus.dataset.tone;
       panelStatus.textContent = '';
+    }
+
+    return stats;
+  }
+
+  function markDirty() {
+    if (!hasCalculated) {
+      panelStatus.dataset.tone = 'info';
+      panelStatus.textContent = 'Press Calculate GWA to compute your weighted average.';
+      return;
+    }
+    if (isDirty) return;
+    isDirty = true;
+    calcBtn.classList.add('is-dirty');
+    calcBtnLabel.textContent = 'Update GWA';
+    panelStatus.dataset.tone = 'info';
+    panelStatus.textContent = 'Inputs changed — press Update GWA to refresh the result.';
+  }
+
+  function resetResults() {
+    hasCalculated = false;
+    isDirty = false;
+    calcBtn.classList.remove('is-dirty');
+    calcBtnLabel.textContent = 'Calculate GWA';
+    updateSummary();
+  }
+
+  function calculate() {
+    const stats = updateSummary();
+    isDirty = false;
+    calcBtn.classList.remove('is-dirty');
+    calcBtnLabel.textContent = 'Calculate GWA';
+
+    if (stats.gwa === null) {
+      hasCalculated = false;
+      if (stats.invalid === 0) {
+        panelStatus.dataset.tone = 'info';
+        panelStatus.textContent = 'Add units and a grade for at least one subject, then calculate.';
+      }
+      toast('Add units and grades to calculate your GWA.');
+      return;
+    }
+
+    hasCalculated = true;
+    const gwa = (Math.round(stats.gwa * 1000) / 1000).toFixed(3);
+    if (stats.invalid === 0) {
+      panelStatus.dataset.tone = 'info';
+      panelStatus.textContent = `GWA calculated: ${gwa}.`;
+      toast(`GWA calculated: ${gwa}.`);
+    } else {
+      toast(`GWA calculated: ${gwa} (${stats.invalid} excluded).`);
     }
   }
 
@@ -433,6 +502,7 @@
     if (rows.length === 1) {
       rows[0] = makeRow();
       render({ id: rows[0].id, field: 'subject' });
+      resetResults();
       toast('Subject cleared.');
       scheduleSave();
       return;
@@ -440,6 +510,7 @@
 
     rows.splice(index, 1);
     render();
+    markDirty();
     saveNow();
   }
 
@@ -452,6 +523,7 @@
     }
     rows = [makeRow()];
     render({ id: rows[0].id, field: 'subject' });
+    resetResults();
     saveNow();
     toast('All subjects cleared.');
   }
@@ -465,8 +537,9 @@
     }
     rows = SAMPLE_ROWS.map((item) => makeRow(item));
     render();
+    markDirty();
     saveNow();
-    toast('Sample subjects loaded. Edit or clear them anytime.');
+    toast('Sample subjects loaded. Press Calculate GWA.');
   }
 
   function focusRow(id, field) {
@@ -497,7 +570,8 @@
       updateRowUI(rowEl, row);
     }
 
-    updateSummary();
+    updateCountPill();
+    markDirty();
     scheduleSave();
   });
 
@@ -525,7 +599,8 @@
     }
 
     updateRowUI(rowEl, row);
-    updateSummary();
+    updateCountPill();
+    markDirty();
     scheduleSave();
   });
 
@@ -561,6 +636,7 @@
   addBtn.addEventListener('click', () => addRow());
   clearBtn.addEventListener('click', clearAll);
   sampleBtn.addEventListener('click', loadSample);
+  calcBtn.addEventListener('click', calculate);
 
   /* ---------------------------------------------------------
      Boot
@@ -579,4 +655,9 @@
   if (rows.length === 0) rows = [makeRow()];
 
   render();
+
+  if (saved) {
+    panelStatus.dataset.tone = 'info';
+    panelStatus.textContent = 'Saved subjects restored — press Calculate GWA to see your result.';
+  }
 })();

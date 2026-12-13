@@ -84,8 +84,16 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             Add subject
           </button>
-          <p class="hint">Tip: press <kbd>Enter</kbd> in the grade field to add the next subject.</p>
           <button class="btn btn-danger-link" id="clearBtn" type="button">Clear all</button>
+          <p class="hint">Tip: press <kbd>Enter</kbd> in the grade field to add the next subject, then press Calculate GWA.</p>
+          <button class="btn btn-primary btn-calc" id="calcBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="3" width="16" height="18" rx="3" />
+              <path d="M8 7.5h8" />
+              <path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" />
+            </svg>
+            <span id="calcBtnLabel">Calculate GWA</span>
+          </button>
         </div>
       </section>
 

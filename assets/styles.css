@@ -287,6 +287,25 @@ img {
   background: var(--green-050);
 }
 
+.btn-calc {
+  order: 1;
+  margin-left: auto;
+  padding-inline: 20px;
+  font-size: 14px;
+}
+
+.btn-calc svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.btn-calc.is-dirty {
+  box-shadow:
+    0 0 0 3px rgba(201, 151, 60, 0.26),
+    0 10px 20px -12px rgba(10, 63, 42, 0.75);
+}
+
 .btn-danger-link {
   border: 0;
   background: transparent;
@@ -574,6 +593,10 @@ img {
   padding-bottom: 12px;
 }
 
+.panel-status[data-tone="info"] {
+  color: var(--green-700);
+}
+
 /* ---------- Card footer ---------- */
 
 .card-foot {
@@ -588,8 +611,9 @@ img {
 }
 
 .hint {
-  flex: 1;
-  min-width: 180px;
+  order: 2;
+  flex: 1 1 100%;
+  min-width: 0;
   font-size: 11.5px;
   color: var(--muted);
 }
@@ -1083,19 +1107,29 @@ img {
     gap: 10px;
   }
 
-  .btn-add {
-    flex: 1;
-    min-width: 160px;
+  .btn-calc {
+    order: 1;
+    flex: 1 1 100%;
+    margin-left: 0;
+    min-height: 48px;
+    font-size: 14.5px;
   }
 
-  .hint {
-    order: 3;
-    flex-basis: 100%;
+  .btn-add {
+    order: 2;
+    flex: 1;
     min-width: 0;
   }
 
   .btn-danger-link {
+    order: 3;
     margin-left: auto;
+  }
+
+  .hint {
+    order: 4;
+    flex-basis: 100%;
+    min-width: 0;
   }
 
   .panel-status {

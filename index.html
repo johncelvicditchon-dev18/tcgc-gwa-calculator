@@ -58,7 +58,7 @@
         <div class="card-head">
           <div class="card-head-text">
             <h2 id="calcTitle">Subject grades</h2>
-            <p class="card-sub">Units may include decimals such as 1.5 or 2.5. Grades follow the 1.00 – 5.00 scale.</p>
+            <p class="card-sub">Units may include decimals such as 1.5 or 2.5. Grades use 0.10 steps (1.00 – 5.00).</p>
           </div>
           <div class="head-tools">
             <span class="count-pill" id="countPill">0 of 1 graded</span>
@@ -100,10 +100,30 @@
       <aside class="side">
         <section class="card summary-card" aria-labelledby="gwaLabel">
           <div class="summary-top">
-            <p class="summary-label" id="gwaLabel">Computed GWA</p>
+            <p class="summary-label" id="gwaLabel">Computation</p>
             <span class="badge" id="statusBadge" data-tone="neutral">Awaiting grades</span>
           </div>
 
+          <div class="computation">
+            <p class="computation-empty" id="computationEmpty">Press Calculate GWA to generate the computation table.</p>
+            <div class="table-wrap" id="tableWrap" role="region" aria-label="Computation per subject" tabindex="0" hidden>
+              <table class="calc-table">
+                <caption class="sr-only">Quality points per subject and totals</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Subject</th>
+                    <th scope="col" class="num">Grade</th>
+                    <th scope="col" class="num">Units</th>
+                    <th scope="col" class="num">Points</th>
+                  </tr>
+                </thead>
+                <tbody id="calcTableBody"></tbody>
+                <tfoot id="calcTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <p class="summary-label gwa-label">Computed GWA</p>
           <div class="gwa-display">
             <span class="gwa-number" id="gwaValue">—</span>
             <span class="gwa-denom">/ 5.00</span>
@@ -120,21 +140,6 @@
               <span>5.00</span>
             </div>
           </div>
-
-          <dl class="stats">
-            <div class="stat">
-              <dt>Total units</dt>
-              <dd id="statUnits">0</dd>
-            </div>
-            <div class="stat">
-              <dt>Subjects</dt>
-              <dd id="statSubjects">0</dd>
-            </div>
-            <div class="stat">
-              <dt>Quality points</dt>
-              <dd id="statPoints">0.00</dd>
-            </div>
-          </dl>
 
           <p class="formula"><span class="formula-label">GWA</span> = Σ(grade × units) ÷ Σ units</p>
           <p class="summary-notice" id="summaryNotice" hidden></p>

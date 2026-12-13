@@ -303,18 +303,12 @@
   function standingFor(gwa) {
     if (gwa === null) return { label: 'Awaiting grades', tone: 'neutral' };
     if (gwa > 3) return { label: 'Failed', tone: 'danger' };
-    if (gwa <= 1.2) return { label: 'With Highest Honors', tone: 'gold' };
-    if (gwa <= 1.45) return { label: 'With High Honors', tone: 'gold' };
-    if (gwa <= 1.75) return { label: 'With Honors', tone: 'gold' };
     return { label: 'Passed', tone: 'success' };
   }
 
   function shortStanding(gwa) {
     if (gwa === null) return 'No grades';
     if (gwa > 3) return 'Failed';
-    if (gwa <= 1.2) return 'Highest honors';
-    if (gwa <= 1.45) return 'High honors';
-    if (gwa <= 1.75) return 'Honors';
     return 'Passed';
   }
 

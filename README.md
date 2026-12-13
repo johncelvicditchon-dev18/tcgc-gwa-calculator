@@ -10,7 +10,7 @@ Built as a small, dependency-free static web app — no build step, no server re
 - **Decimal units** — supports units such as `1.5` and `2.5`, not just whole numbers.
 - **Manual calculation** — results update only when you press **Calculate GWA** (the button changes to **Update GWA** when your entries have changed).
 - **1.00 – 5.00 grading scale** — validates grades and flags invalid entries.
-- **Standing indicator** — shows Passed, Failed, or the indicative honors band.
+- **Standing indicator** — shows **Passed** (GWA of 3.00 or better) or **Failed** (above 3.00).
 - **Summary panel** — GWA, total units, subject count, and quality points.
 - **Automatic saving** — your entries are stored in `localStorage` on your device.
 - **Keyboard friendly** — press `Enter` in the units field to add the next subject.
@@ -53,7 +53,6 @@ GWA CALCULATOR/
 ## Notes
 
 - Special marks such as **INC** or **DRP** are not included in the computation.
-- Honor bands shown by the app are indicative; official honors also depend on the College's residency and no-grade-below rules.
 - This is a student reference tool. Official academic records are issued by the Office of the Registrar.
 
 ## License

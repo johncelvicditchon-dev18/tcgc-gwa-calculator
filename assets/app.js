@@ -54,7 +54,7 @@
     return {
       id: newId(),
       subject: data.subject != null ? String(data.subject) : '',
-      units: data.units != null ? String(data.units) : '3',
+      units: data.units != null ? String(data.units) : '',
       grade: data.grade != null ? String(data.grade) : '',
       touched: { units: false, grade: false }
     };
@@ -439,7 +439,7 @@
 
   function clearAll() {
     const hasContent = rows.some(
-      (row) => row.subject.trim() !== '' || row.grade.trim() !== '' || row.units !== '3'
+      (row) => row.subject.trim() !== '' || row.grade.trim() !== '' || row.units.trim() !== ''
     );
     if (hasContent && !window.confirm('Clear all subjects and grades? This cannot be undone.')) {
       return;
@@ -452,7 +452,7 @@
 
   function loadSample() {
     const hasContent = rows.some(
-      (row) => row.subject.trim() !== '' || row.grade.trim() !== '' || row.units !== '3'
+      (row) => row.subject.trim() !== '' || row.grade.trim() !== '' || row.units.trim() !== ''
     );
     if (hasContent && !window.confirm('Replace the current subjects with the sample set?')) {
       return;

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>tcgc-gwa-calculator</title>
   <meta name="description" content="A clean, unit-weighted General Weighted Average (GWA) calculator for Tangub City Global College students. Add subjects, units, and grades on the 1.00–5.00 scale." />
   <meta name="theme-color" content="#0a3f2a" />
@@ -137,6 +137,17 @@
       <p class="footer-note">This tool performs a unit-weighted computation for reference only. Official academic records are issued by the Office of the Registrar.</p>
     </div>
   </footer>
+
+  <div class="mobile-result" id="mobileResult" aria-hidden="true">
+    <div class="mr-main">
+      <span class="mr-label">General weighted average</span>
+      <span class="mr-line">
+        <span class="mr-value" id="mrGwa">—</span>
+        <span class="mr-units" id="mrUnits">0 units</span>
+      </span>
+    </div>
+    <span class="mr-badge" id="mrBadge" data-tone="neutral">No grades</span>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

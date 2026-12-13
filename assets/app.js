@@ -21,6 +21,9 @@
   const statPoints = document.getElementById('statPoints');
   const summaryNotice = document.getElementById('summaryNotice');
   const toastEl = document.getElementById('toast');
+  const mrGwa = document.getElementById('mrGwa');
+  const mrUnits = document.getElementById('mrUnits');
+  const mrBadge = document.getElementById('mrBadge');
 
   const addBtn = document.getElementById('addBtn');
   const clearBtn = document.getElementById('clearBtn');
@@ -279,6 +282,15 @@
     return { label: 'Passed', tone: 'success' };
   }
 
+  function shortStanding(gwa) {
+    if (gwa === null) return 'No grades';
+    if (gwa > 3) return 'Failed';
+    if (gwa <= 1.2) return 'Highest honors';
+    if (gwa <= 1.45) return 'High honors';
+    if (gwa <= 1.75) return 'Honors';
+    return 'Passed';
+  }
+
   function updateSummary() {
     const stats = computeStats();
     const hasGwa = stats.gwa !== null;
@@ -331,6 +343,12 @@
     statUnits.textContent = hasGwa ? formatUnits(stats.units) : '0';
     statSubjects.textContent = String(stats.graded);
     statPoints.textContent = hasGwa ? stats.points.toFixed(2) : '0.00';
+
+    // Mobile sticky result bar
+    mrGwa.textContent = hasGwa ? rounded.toFixed(3) : '—';
+    mrUnits.textContent = hasGwa ? `${formatUnits(stats.units)} units` : '0 units';
+    mrBadge.textContent = shortStanding(rounded);
+    mrBadge.dataset.tone = standing.tone;
 
     // Notices
     if (stats.invalid > 0) {

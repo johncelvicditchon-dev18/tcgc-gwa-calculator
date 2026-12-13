@@ -884,6 +884,12 @@ img {
   transform: translate(-50%, 0);
 }
 
+/* ---------- Mobile sticky GWA bar ---------- */
+
+.mobile-result {
+  display: none;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1020px) {
@@ -1027,6 +1033,101 @@ img {
 
   .stat dd {
     font-size: 17px;
+  }
+
+  body {
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+
+  .toast {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 45;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: linear-gradient(150deg, #0d5335 0%, #07321f 100%);
+    color: #fff;
+    box-shadow:
+      0 18px 36px -16px rgba(6, 52, 31, 0.85),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  .mr-main {
+    min-width: 0;
+  }
+
+  .mr-label {
+    display: block;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mr-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .mr-value {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mr-units {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.55);
+    white-space: nowrap;
+  }
+
+  .mr-badge {
+    flex: none;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .mr-badge[data-tone="success"] {
+    border-color: rgba(140, 226, 171, 0.35);
+    background: rgba(93, 199, 133, 0.16);
+    color: #b8f0cb;
+  }
+
+  .mr-badge[data-tone="gold"] {
+    border-color: rgba(240, 203, 126, 0.4);
+    background: rgba(201, 151, 60, 0.2);
+    color: #f6dda4;
+  }
+
+  .mr-badge[data-tone="danger"] {
+    border-color: rgba(255, 160, 150, 0.35);
+    background: rgba(192, 69, 60, 0.24);
+    color: #ffc9c3;
   }
 }
 

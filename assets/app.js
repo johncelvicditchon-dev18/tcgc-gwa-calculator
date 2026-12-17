@@ -2,7 +2,7 @@
   'use strict';
 
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v4';
+  const APP_VERSION = 'tcgc-gwa-v5';
   const MAX_UNITS = 30;
   const GRADE_MIN = 1;
   const GRADE_MAX = 5;

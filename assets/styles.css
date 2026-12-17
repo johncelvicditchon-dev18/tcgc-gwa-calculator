@@ -384,8 +384,6 @@ img {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  position: sticky;
-  top: 96px;
 }
 
 /* ---------- Cards ---------- */
@@ -865,23 +863,15 @@ img {
 }
 
 .table-wrap {
-  max-height: 340px;
-  overflow: auto;
+  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 12px;
   background: rgba(0, 0, 0, 0.14);
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
   transition: opacity 0.2s ease;
 }
 
 .table-wrap.is-stale {
   opacity: 0.5;
-}
-
-.table-wrap:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.65);
-  outline-offset: 2px;
 }
 
 .calc-table {
@@ -899,9 +889,6 @@ img {
 }
 
 .calc-table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
   background: #0a4129;
   font-size: 9px;
   font-weight: 700;
@@ -936,12 +923,6 @@ img {
 
 .calc-table tbody tr.is-excluded td {
   color: rgba(255, 255, 255, 0.5);
-}
-
-.calc-table tfoot {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
 }
 
 .calc-table tfoot th,
@@ -1538,10 +1519,6 @@ img {
   .card-foot {
     padding: 14px 16px;
     gap: 10px;
-  }
-
-  .table-wrap {
-    max-height: 320px;
   }
 
   .calc-table th,

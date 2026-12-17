@@ -281,6 +281,27 @@ img {
   background: var(--green-600);
 }
 
+.btn-outline {
+  border: 1px solid #cfdcd2;
+  background: #fff;
+  color: var(--green-700);
+}
+
+.btn-outline:hover {
+  border-color: var(--green-500);
+  background: var(--green-050);
+}
+
+.btn-danger-solid {
+  background: #b83a32;
+  color: #fff;
+  box-shadow: 0 10px 20px -12px rgba(184, 58, 50, 0.75);
+}
+
+.btn-danger-solid:hover {
+  background: #a2322b;
+}
+
 .btn-install {
   border: 1px solid #cfdcd2;
   background: #fff;
@@ -1031,6 +1052,82 @@ img {
 .install-dialog .install-close {
   width: 100%;
   margin-top: 18px;
+}
+
+/* ---------- Confirm dialog ---------- */
+
+.confirm-dialog {
+  width: min(400px, calc(100% - 32px));
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 30px 60px -24px rgba(6, 52, 31, 0.45);
+}
+
+.confirm-dialog::backdrop {
+  background: rgba(6, 32, 20, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.confirm-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.confirm-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--gold-soft);
+  color: #8a5a12;
+}
+
+.confirm-icon[data-tone="danger"] {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.confirm-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.confirm-copy {
+  min-width: 0;
+}
+
+.confirm-dialog h2 {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--green-900);
+}
+
+.confirm-dialog p {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.confirm-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 12px;
+  font-size: 13px;
 }
 
 /* ---------- Footer ---------- */

@@ -162,7 +162,7 @@
   <footer class="site-footer">
     <div class="shell footer-inner">
       <p class="footer-brand">Tangub City Global College <span aria-hidden="true">·</span> GWA Calculator</p>
-      <p class="footer-note">This tool performs a unit-weighted computation for reference only. Official academic records are issued by the Office of the College Registrar.</p>
+      <p class="footer-note">This tool performs a unit-weighted computation for reference only. Official academic records are issued by the Office of the Registrar.</p>
     </div>
   </footer>
 
@@ -193,6 +193,26 @@
       <li><strong>Computer (Chrome / Edge):</strong> click the install icon in the address bar, or open the menu and choose <strong>Install GWA Calculator</strong>.</li>
     </ul>
     <button class="btn btn-primary install-close" id="installCloseBtn" type="button">Got it</button>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="confirm-head">
+      <span class="confirm-icon" id="confirmIcon" data-tone="warn" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 9v4" />
+          <path d="M12 17h.01" />
+          <path d="M10.3 3.9L2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+        </svg>
+      </span>
+      <div class="confirm-copy">
+        <h2 id="confirmTitle">Are you sure?</h2>
+        <p id="confirmMessage"></p>
+      </div>
+    </div>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" id="confirmCancelBtn" type="button">Cancel</button>
+      <button class="btn btn-danger-solid" id="confirmOkBtn" type="button">Confirm</button>
+    </div>
   </dialog>
 
   <script src="assets/app.js" defer></script>

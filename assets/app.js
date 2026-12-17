@@ -32,6 +32,12 @@
   const installBtn = document.getElementById('installBtn');
   const installDialog = document.getElementById('installDialog');
   const installCloseBtn = document.getElementById('installCloseBtn');
+  const confirmDialog = document.getElementById('confirmDialog');
+  const confirmTitle = document.getElementById('confirmTitle');
+  const confirmMessage = document.getElementById('confirmMessage');
+  const confirmIcon = document.getElementById('confirmIcon');
+  const confirmOkBtn = document.getElementById('confirmOkBtn');
+  const confirmCancelBtn = document.getElementById('confirmCancelBtn');
 
   const SAMPLE_ROWS = [
     { subject: 'Understanding the Self', units: '3', grade: '1.50' },
@@ -538,12 +544,21 @@
     markDirty();
   }
 
-  function clearAll() {
-    const hasContent = rows.some(
+  function hasAnyContent() {
+    return rows.some(
       (row) => row.subject.trim() !== '' || row.grade.trim() !== '' || row.units.trim() !== ''
     );
-    if (hasContent && !window.confirm('Clear all subjects and grades? This cannot be undone.')) {
-      return;
+  }
+
+  async function clearAll() {
+    if (hasAnyContent()) {
+      const ok = await customConfirm({
+        title: 'Clear all subjects?',
+        message: 'This will remove all subjects, grades, units, and the computed result. This cannot be undone.',
+        confirmLabel: 'Clear all',
+        tone: 'danger'
+      });
+      if (!ok) return;
     }
     rows = [makeRow()];
     render({ id: rows[0].id, field: 'subject' });
@@ -551,12 +566,15 @@
     toast('All subjects cleared.');
   }
 
-  function loadSample() {
-    const hasContent = rows.some(
-      (row) => row.subject.trim() !== '' || row.grade.trim() !== '' || row.units.trim() !== ''
-    );
-    if (hasContent && !window.confirm('Replace the current subjects with the sample set?')) {
-      return;
+  async function loadSample() {
+    if (hasAnyContent()) {
+      const ok = await customConfirm({
+        title: 'Replace with sample subjects?',
+        message: 'Your current subjects and grades will be replaced by the sample set.',
+        confirmLabel: 'Load sample',
+        tone: 'primary'
+      });
+      if (!ok) return;
     }
     rows = SAMPLE_ROWS.map((item) => makeRow(item));
     render();
@@ -667,6 +685,65 @@
   clearBtn.addEventListener('click', clearAll);
   sampleBtn.addEventListener('click', loadSample);
   calcBtn.addEventListener('click', calculate);
+
+  /* ---------------------------------------------------------
+     Custom confirmation dialog (replaces browser confirm popups)
+     --------------------------------------------------------- */
+
+  let confirmResolver = null;
+
+  function customConfirm(options) {
+    if (!confirmDialog) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      confirmResolver = resolve;
+      const tone = options && options.tone === 'danger' ? 'danger' : 'primary';
+      confirmTitle.textContent = (options && options.title) || 'Are you sure?';
+      confirmMessage.textContent = (options && options.message) || '';
+      confirmOkBtn.textContent = (options && options.confirmLabel) || 'Confirm';
+      confirmIcon.dataset.tone = tone === 'danger' ? 'danger' : 'warn';
+      confirmOkBtn.classList.toggle('btn-danger-solid', tone === 'danger');
+      confirmOkBtn.classList.toggle('btn-primary', tone !== 'danger');
+
+      if (typeof confirmDialog.showModal === 'function') {
+        if (!confirmDialog.open) confirmDialog.showModal();
+      } else {
+        confirmDialog.setAttribute('open', '');
+      }
+      confirmCancelBtn.focus();
+    });
+  }
+
+  function settleConfirm(result) {
+    const resolver = confirmResolver;
+    confirmResolver = null;
+    if (confirmDialog) {
+      if (typeof confirmDialog.close === 'function' && confirmDialog.open) {
+        confirmDialog.close();
+      }
+      confirmDialog.removeAttribute('open');
+    }
+    if (resolver) resolver(result);
+  }
+
+  if (confirmOkBtn) confirmOkBtn.addEventListener('click', () => settleConfirm(true));
+  if (confirmCancelBtn) confirmCancelBtn.addEventListener('click', () => settleConfirm(false));
+  if (confirmDialog) {
+    confirmDialog.addEventListener('cancel', (event) => {
+      // Esc key: close through our own resolver so nothing gets stuck.
+      event.preventDefault();
+      settleConfirm(false);
+    });
+    confirmDialog.addEventListener('click', (event) => {
+      if (event.target !== confirmDialog) return;
+      const rect = confirmDialog.getBoundingClientRect();
+      const inside =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom;
+      if (!inside) settleConfirm(false);
+    });
+  }
 
   /* ---------------------------------------------------------
      PWA: install prompt & service worker

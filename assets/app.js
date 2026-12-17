@@ -105,6 +105,14 @@
     return String(Math.round(value * 100) / 100);
   }
 
+  function roundGwa(value) {
+    return Math.round(value * 100) / 100;
+  }
+
+  function formatGwa(value) {
+    return roundGwa(value).toFixed(2);
+  }
+
   /* ---------------------------------------------------------
      Rendering
      --------------------------------------------------------- */
@@ -283,7 +291,7 @@
       })
       .join('');
 
-    const gwaText = (Math.round(stats.gwa * 1000) / 1000).toFixed(3);
+    const gwaText = formatGwa(stats.gwa);
     calcTableBody.innerHTML = bodyHtml;
     calcTableFoot.innerHTML = `
       <tr>
@@ -358,13 +366,13 @@
   function updateSummary() {
     const stats = computeStats();
     const hasGwa = stats.gwa !== null;
-    const rounded = hasGwa ? Math.round(stats.gwa * 1000) / 1000 : null;
+    const rounded = hasGwa ? roundGwa(stats.gwa) : null;
 
     updateCountPill();
 
     // GWA display
     if (hasGwa) {
-      const display = rounded.toFixed(3);
+      const display = rounded.toFixed(2);
       if (gwaValue.textContent !== display) {
         gwaValue.textContent = display;
         gwaValue.classList.remove('is-pop');
@@ -400,7 +408,7 @@
 
     // Stats
     // Mobile sticky result bar
-    mrGwa.textContent = hasGwa ? rounded.toFixed(3) : '—';
+    mrGwa.textContent = hasGwa ? rounded.toFixed(2) : '—';
     mrUnits.textContent = hasGwa ? `${formatUnits(stats.units)} units` : '0 units';
     mrBadge.textContent = shortStanding(rounded);
     mrBadge.dataset.tone = standing.tone;
@@ -465,7 +473,7 @@
 
     hasCalculated = true;
     renderComputation(stats);
-    const gwa = (Math.round(stats.gwa * 1000) / 1000).toFixed(3);
+    const gwa = formatGwa(stats.gwa);
     if (stats.invalid === 0) {
       panelStatus.dataset.tone = 'info';
       panelStatus.textContent = `GWA calculated: ${gwa}.`;

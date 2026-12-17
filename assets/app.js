@@ -10,6 +10,7 @@
   const countPill = document.getElementById('countPill');
   const panelStatus = document.getElementById('panelStatus');
   const gwaValue = document.getElementById('gwaValue');
+  const gwaRounded = document.getElementById('gwaRounded');
   const gwaDetail = document.getElementById('gwaDetail');
   const statusBadge = document.getElementById('statusBadge');
   const scaleMarker = document.getElementById('scaleMarker');
@@ -297,7 +298,7 @@
       })
       .join('');
 
-    const gwaText = formatGwaTable(stats.gwa);
+    const gwaText = formatGwa(stats.gwa);
     calcTableBody.innerHTML = bodyHtml;
     calcTableFoot.innerHTML = `
       <tr>
@@ -397,6 +398,9 @@
       gwaValue.classList.remove('is-pop');
       gwaDetail.textContent = 'Add a grade to see your weighted average.';
     }
+
+    // Two-decimal label below the computed GWA
+    gwaRounded.textContent = `Two decimal places: ${hasGwa ? formatGwaTable(stats.gwa) : '—'}`;
 
     // Standing badge
     const standing = standingFor(rounded);

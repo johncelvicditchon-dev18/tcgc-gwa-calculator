@@ -16,9 +16,10 @@
   const gwaDetail = document.getElementById('gwaDetail');
   const statusBadge = document.getElementById('statusBadge');
   const scaleMarker = document.getElementById('scaleMarker');
-  const statUnits = document.getElementById('statUnits');
-  const statSubjects = document.getElementById('statSubjects');
-  const statPoints = document.getElementById('statPoints');
+  const computationEmpty = document.getElementById('computationEmpty');
+  const tableWrap = document.getElementById('tableWrap');
+  const calcTableBody = document.getElementById('calcTableBody');
+  const calcTableFoot = document.getElementById('calcTableFoot');
   const summaryNotice = document.getElementById('summaryNotice');
   const toastEl = document.getElementById('toast');
   const mrGwa = document.getElementById('mrGwa');
@@ -33,8 +34,8 @@
 
   const SAMPLE_ROWS = [
     { subject: 'Understanding the Self', units: '3', grade: '1.50' },
-    { subject: 'Mathematics in the Modern World', units: '3', grade: '1.75' },
-    { subject: 'Purposive Communication', units: '3', grade: '1.25' },
+    { subject: 'Mathematics in the Modern World', units: '3', grade: '1.70' },
+    { subject: 'Purposive Communication', units: '3', grade: '1.20' },
     { subject: 'Computer Programming 1', units: '2', grade: '1.10' },
     { subject: 'Physical Education 1', units: '2', grade: '1.00' },
     { subject: 'NSTP 1', units: '3', grade: '1.40' }
@@ -122,7 +123,12 @@
     if (Number.isNaN(value) || value < GRADE_MIN || value > GRADE_MAX) {
       return { ok: false, empty: false, message: 'Use 1.00 – 5.00' };
     }
-    return { ok: true, value };
+    // Grades move in 0.10 steps only (1.00, 1.10, 1.20 … 5.00).
+    const tenths = value * 10;
+    if (Math.abs(tenths - Math.round(tenths)) > 1e-9) {
+      return { ok: false, empty: false, message: 'Use 0.10 steps' };
+    }
+    return { ok: true, value: Math.round(value * 10) / 10 };
   }
 
   function formatUnits(value) {
@@ -269,6 +275,73 @@
      Computation
      --------------------------------------------------------- */
 
+  const DEFAULT_EMPTY_TEXT = 'Press Calculate GWA to generate the computation table.';
+
+  function hasRowContent(row) {
+    return (
+      String(row.subject).trim() !== '' ||
+      String(row.grade).trim() !== '' ||
+      String(row.units).trim() !== ''
+    );
+  }
+
+  function renderComputation(stats) {
+    const bodyHtml = rows
+      .map((row, index) => {
+        if (!hasRowContent(row)) return '';
+        const unitsResult = validateUnits(row.units);
+        const gradeResult = validateGrade(row.grade);
+        const included = unitsResult.ok && gradeResult.ok;
+        const subject = String(row.subject).trim() || `Subject ${index + 1}`;
+        const gradeText = gradeResult.ok
+          ? gradeResult.value.toFixed(2)
+          : String(row.grade).trim() || '—';
+        const unitsText = unitsResult.ok
+          ? formatUnits(unitsResult.value)
+          : String(row.units).trim() || '—';
+        const pointsText = included
+          ? (unitsResult.value * gradeResult.value).toFixed(2)
+          : '—';
+
+        return `
+          <tr${included ? '' : ' class="is-excluded"'}>
+            <td title="${escapeHtml(subject)}">${escapeHtml(subject)}</td>
+            <td class="num">${escapeHtml(gradeText)}</td>
+            <td class="num">${escapeHtml(unitsText)}</td>
+            <td class="num">${pointsText}</td>
+          </tr>`;
+      })
+      .join('');
+
+    const gwaText = (Math.round(stats.gwa * 1000) / 1000).toFixed(3);
+    calcTableBody.innerHTML = bodyHtml;
+    calcTableFoot.innerHTML = `
+      <tr>
+        <th scope="row">Total</th>
+        <td class="num"></td>
+        <td class="num">${formatUnits(stats.units)}</td>
+        <td class="num">${stats.points.toFixed(2)}</td>
+      </tr>
+      <tr>
+        <th scope="row">GWA</th>
+        <td class="num" colspan="3">${stats.points.toFixed(2)} ÷ ${formatUnits(stats.units)} = ${gwaText}</td>
+      </tr>`;
+
+    computationEmpty.hidden = true;
+    tableWrap.hidden = false;
+    tableWrap.classList.remove('is-stale');
+    tableWrap.scrollTop = 0;
+  }
+
+  function clearComputation(message) {
+    calcTableBody.innerHTML = '';
+    calcTableFoot.innerHTML = '';
+    tableWrap.hidden = true;
+    tableWrap.classList.remove('is-stale');
+    computationEmpty.hidden = false;
+    computationEmpty.textContent = message || DEFAULT_EMPTY_TEXT;
+  }
+
   function computeStats() {
     let units = 0;
     let points = 0;
@@ -356,10 +429,6 @@
     }
 
     // Stats
-    statUnits.textContent = hasGwa ? formatUnits(stats.units) : '0';
-    statSubjects.textContent = String(stats.graded);
-    statPoints.textContent = hasGwa ? stats.points.toFixed(2) : '0.00';
-
     // Mobile sticky result bar
     mrGwa.textContent = hasGwa ? rounded.toFixed(3) : '—';
     mrUnits.textContent = hasGwa ? `${formatUnits(stats.units)} units` : '0 units';
@@ -391,6 +460,7 @@
     }
     if (isDirty) return;
     isDirty = true;
+    if (!tableWrap.hidden) tableWrap.classList.add('is-stale');
     calcBtn.classList.add('is-dirty');
     calcBtnLabel.textContent = 'Update GWA';
     panelStatus.dataset.tone = 'info';
@@ -402,6 +472,7 @@
     isDirty = false;
     calcBtn.classList.remove('is-dirty');
     calcBtnLabel.textContent = 'Calculate GWA';
+    clearComputation(DEFAULT_EMPTY_TEXT);
     updateSummary();
   }
 
@@ -413,6 +484,7 @@
 
     if (stats.gwa === null) {
       hasCalculated = false;
+      clearComputation('Add units and a grade for at least one subject, then press Calculate GWA.');
       if (stats.invalid === 0) {
         panelStatus.dataset.tone = 'info';
         panelStatus.textContent = 'Add units and a grade for at least one subject, then calculate.';
@@ -422,6 +494,7 @@
     }
 
     hasCalculated = true;
+    renderComputation(stats);
     const gwa = (Math.round(stats.gwa * 1000) / 1000).toFixed(3);
     if (stats.invalid === 0) {
       panelStatus.dataset.tone = 'info';

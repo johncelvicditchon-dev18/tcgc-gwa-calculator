@@ -826,13 +826,18 @@ img {
 }
 
 .table-wrap {
-  max-height: 258px;
+  max-height: 340px;
   overflow: auto;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 12px;
   background: rgba(0, 0, 0, 0.14);
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+  transition: opacity 0.2s ease;
+}
+
+.table-wrap.is-stale {
+  opacity: 0.5;
 }
 
 .table-wrap:focus-visible {
@@ -894,10 +899,16 @@ img {
   color: rgba(255, 255, 255, 0.5);
 }
 
+.calc-table tfoot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+
 .calc-table tfoot th,
 .calc-table tfoot td {
   border-top: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.05);
+  background: #0c4a2f;
   font-weight: 800;
   color: #fff;
 }
@@ -914,12 +925,7 @@ img {
   font-size: 10px;
 }
 
-.gwa-display {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-top: 6px;
-}
+.formula {
   margin-top: 18px;
   padding-top: 14px;
   border-top: 1px dashed rgba(255, 255, 255, 0.14);
@@ -1182,6 +1188,15 @@ img {
   .card-foot {
     padding: 14px 16px;
     gap: 10px;
+  }
+
+  .table-wrap {
+    max-height: 320px;
+  }
+
+  .calc-table th,
+  .calc-table td {
+    padding: 6px 8px;
   }
 
   .btn-calc {

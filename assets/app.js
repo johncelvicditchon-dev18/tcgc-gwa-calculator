@@ -50,7 +50,7 @@
     { subject: 'Mathematics in the Modern World', units: '3', grade: '1.70' },
     { subject: 'Purposive Communication', units: '3', grade: '1.20' },
     { subject: 'Computer Programming 1', units: '2', grade: '1.10' },
-    { subject: 'Physical Education 1', units: '2', grade: '1.00' },
+    { subject: 'Path-Fit 1', units: '2', grade: '1.00' },
     { subject: 'NSTP 1', units: '3', grade: '1.40' }
   ];
 

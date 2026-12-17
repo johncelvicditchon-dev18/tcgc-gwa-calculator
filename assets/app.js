@@ -3,7 +3,7 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v8';
+  const APP_VERSION = 'tcgc-gwa-v9';
   const MAX_UNITS = 30;
   const GRADE_MIN = 1;
   const GRADE_MAX = 5;
@@ -405,14 +405,14 @@
           ? `Weighted across ${stats.graded} subject${stats.graded === 1 ? '' : 's'} and ${formatUnits(stats.units)} total units.`
           : `Weighted across ${stats.graded} of ${rows.length} subjects and ${formatUnits(stats.units)} total units.`;
     } else {
-      gwaValue.textContent = '—';
+      gwaValue.textContent = '0.00';
       gwaValue.classList.add('is-placeholder');
       gwaValue.classList.remove('is-pop');
       gwaDetail.textContent = 'Add a grade to see your weighted average.';
     }
 
     // Two-decimal label below the computed GWA
-    gwaRounded.textContent = `Two decimal places: ${hasGwa ? formatGwaTable(stats.gwa) : '—'}`;
+    gwaRounded.textContent = `Two decimal places: ${hasGwa ? formatGwaTable(stats.gwa) : '0.00'}`;
 
     // Standing badge
     const standing = standingFor(rounded);
@@ -430,7 +430,7 @@
 
     // Stats
     // Mobile sticky result bar
-    mrGwa.textContent = hasGwa ? rounded.toFixed(3) : '—';
+    mrGwa.textContent = hasGwa ? rounded.toFixed(3) : '0.00';
     mrUnits.textContent = hasGwa ? `${formatUnits(stats.units)} units` : '0 units';
     mrBadge.textContent = shortStanding(rounded);
     mrBadge.dataset.tone = standing.tone;

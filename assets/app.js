@@ -31,6 +31,9 @@
   const sampleBtn = document.getElementById('sampleBtn');
   const calcBtn = document.getElementById('calcBtn');
   const calcBtnLabel = document.getElementById('calcBtnLabel');
+  const installBtn = document.getElementById('installBtn');
+  const installDialog = document.getElementById('installDialog');
+  const installCloseBtn = document.getElementById('installCloseBtn');
 
   const SAMPLE_ROWS = [
     { subject: 'Understanding the Self', units: '3', grade: '1.50' },
@@ -714,6 +717,103 @@
   clearBtn.addEventListener('click', clearAll);
   sampleBtn.addEventListener('click', loadSample);
   calcBtn.addEventListener('click', calculate);
+
+  /* ---------------------------------------------------------
+     PWA: install prompt & service worker
+     --------------------------------------------------------- */
+
+  let deferredPrompt = null;
+
+  function isStandaloneMode() {
+    return (
+      (typeof window.matchMedia === 'function' &&
+        window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function updateInstallButton() {
+    if (!installBtn) return;
+    installBtn.hidden = isStandaloneMode();
+  }
+
+  function openInstallDialog() {
+    if (!installDialog) return;
+    if (typeof installDialog.showModal === 'function') {
+      if (!installDialog.open) installDialog.showModal();
+    } else {
+      installDialog.setAttribute('open', '');
+    }
+  }
+
+  function closeInstallDialog() {
+    if (!installDialog) return;
+    if (typeof installDialog.close === 'function') installDialog.close();
+    else installDialog.removeAttribute('open');
+  }
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    // Keep the browser's prompt so the header button can trigger it on demand.
+    event.preventDefault();
+    deferredPrompt = event;
+    updateInstallButton();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    if (installBtn) installBtn.hidden = true;
+    toast('GWA Calculator installed. Open it from your home screen.');
+  });
+
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) {
+        openInstallDialog();
+        return;
+      }
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      try {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          installBtn.hidden = true;
+          toast('Installing GWA Calculator…');
+          return;
+        }
+        toast('Installation cancelled. You can install it anytime from the browser menu.');
+      } catch (error) {
+        openInstallDialog();
+      }
+    });
+  }
+
+  if (installCloseBtn) installCloseBtn.addEventListener('click', closeInstallDialog);
+  if (installDialog) {
+    installDialog.addEventListener('click', (event) => {
+      // Clicking the backdrop closes the dialog.
+      if (event.target === installDialog) closeInstallDialog();
+    });
+  }
+
+  updateInstallButton();
+  if (typeof window.matchMedia === 'function') {
+    const displayModeQuery = window.matchMedia('(display-mode: standalone)');
+    if (typeof displayModeQuery.addEventListener === 'function') {
+      displayModeQuery.addEventListener('change', updateInstallButton);
+    }
+  }
+
+  if (
+    'serviceWorker' in navigator &&
+    (location.protocol === 'https:' || location.protocol === 'http:')
+  ) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {
+        // Offline support is an enhancement; ignore registration failures.
+      });
+    });
+  }
 
   /* ---------------------------------------------------------
      Boot

@@ -7,7 +7,15 @@
   <meta name="description" content="A clean, unit-weighted General Weighted Average (GWA) calculator for Tangub City Global College students. Add subjects, units, and grades on the 1.00–5.00 scale." />
   <meta name="theme-color" content="#0a3f2a" />
   <meta name="color-scheme" content="light" />
+  <meta name="application-name" content="TCGC GWA" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TCGC GWA" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="assets/tcgc-logo.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -31,11 +39,19 @@
       <a class="brand" href="./" aria-label="Tangub City Global College GWA Calculator home">
         <img class="brand-logo" src="assets/tcgc-logo.png" alt="Tangub City Global College seal" width="52" height="52" />
         <span class="brand-text">
-          <span class="brand-name">Tangub City Global College</span>
+          <span class="brand-name"><span class="brand-name-full">Tangub City Global College</span><span class="brand-name-short">TCGC</span></span>
           <span class="brand-sub">GWA Calculator</span>
         </span>
       </a>
       <div class="header-actions">
+        <button class="btn btn-install" id="installBtn" type="button" aria-label="Install GWA Calculator app" title="Install app" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3.5v11" />
+            <path d="M7.5 10.5L12 15l4.5-4.5" />
+            <path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2" />
+          </svg>
+          <span class="btn-install-label">Install app</span>
+        </button>
         <button class="btn btn-primary" id="sampleBtn" type="button" aria-label="Load sample subjects" title="Load sample subjects">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3.5l1.7 4.3 4.3 1.7-4.3 1.7L12 15.5l-1.7-4.3L6 9.5l4.3-1.7z" />
@@ -167,6 +183,22 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="install-dialog" id="installDialog" aria-labelledby="installTitle">
+    <div class="install-dialog-head">
+      <img class="install-dialog-icon" src="assets/icons/icon-192.png" alt="" width="48" height="48" />
+      <div>
+        <h2 id="installTitle">Install GWA Calculator</h2>
+        <p>Add it to your home screen for quick, offline access.</p>
+      </div>
+    </div>
+    <ul class="install-steps">
+      <li><strong>iPhone / iPad (Safari):</strong> tap the <strong>Share</strong> button, then choose <strong>Add to Home Screen</strong>.</li>
+      <li><strong>Android (Chrome):</strong> open the menu <strong>⋮</strong>, then tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+      <li><strong>Computer (Chrome / Edge):</strong> click the install icon in the address bar, or open the menu and choose <strong>Install GWA Calculator</strong>.</li>
+    </ul>
+    <button class="btn btn-primary install-close" id="installCloseBtn" type="button">Got it</button>
+  </dialog>
 
   <script src="assets/app.js" defer></script>
 </body>

@@ -76,6 +76,10 @@ img {
   max-width: 100%;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -221,6 +225,10 @@ img {
   color: var(--muted);
 }
 
+.brand-name-short {
+  display: none;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -275,6 +283,25 @@ img {
 
 .btn-primary:hover {
   background: var(--green-600);
+}
+
+.btn-install {
+  border: 1px solid #cfdcd2;
+  background: #fff;
+  color: var(--green-700);
+  padding-inline: 14px;
+  font-size: 13px;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-install:hover {
+  border-color: var(--green-500);
+  background: var(--green-050);
+}
+
+.btn-install svg {
+  width: 17px;
+  height: 17px;
 }
 
 .btn-add {
@@ -950,6 +977,71 @@ img {
   color: #f4e2b6;
 }
 
+/* ---------- Install dialog ---------- */
+
+.install-dialog {
+  width: min(440px, calc(100% - 32px));
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 30px 60px -24px rgba(6, 52, 31, 0.45);
+}
+
+.install-dialog::backdrop {
+  background: rgba(6, 32, 20, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.install-dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.install-dialog-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--line-soft);
+}
+
+.install-dialog h2 {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--green-900);
+}
+
+.install-dialog-head p {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.install-dialog .install-steps {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.install-dialog .install-steps strong {
+  color: var(--ink);
+}
+
+.install-dialog .install-close {
+  width: 100%;
+  margin-top: 18px;
+}
+
 /* ---------- Footer ---------- */
 
 .site-footer {
@@ -1068,6 +1160,15 @@ img {
 
   .header-actions {
     gap: 8px;
+  }
+
+  .header-actions .btn-install {
+    width: var(--tap);
+    padding: 0;
+  }
+
+  .btn-install-label {
+    display: none;
   }
 
   .btn-primary {
@@ -1354,6 +1455,15 @@ img {
     display: inline;
   }
 
+  .header-actions .btn-primary {
+    width: var(--tap);
+    padding: 0;
+  }
+
+  .header-actions .btn-primary .btn-sample-label {
+    display: none;
+  }
+
   .header-inner {
     gap: 10px;
   }
@@ -1395,6 +1505,16 @@ img {
   .brand-name {
     font-size: 10.5px;
     letter-spacing: 0.035em;
+  }
+
+  .brand-name-full {
+    display: none;
+  }
+
+  .brand-name-short {
+    display: inline;
+    font-size: 14px;
+    letter-spacing: 0.08em;
   }
 
   .brand-sub {

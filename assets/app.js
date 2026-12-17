@@ -3,7 +3,7 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v6';
+  const APP_VERSION = 'tcgc-gwa-v7';
   const MAX_UNITS = 30;
   const GRADE_MIN = 1;
   const GRADE_MAX = 5;
@@ -962,7 +962,7 @@
 
   function setupLoadingScreen() {
     const loader = document.getElementById('appLoader');
-    const MIN_SHOW_MS = 700;
+    const MIN_SHOW_MS = 3000;
     const MAX_WAIT_MS = 2400;
     let hidden = false;
 

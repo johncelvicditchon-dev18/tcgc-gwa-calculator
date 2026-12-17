@@ -425,27 +425,6 @@ img {
   white-space: nowrap;
 }
 
-.save-flag {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted);
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.save-flag.is-visible {
-  opacity: 1;
-}
-
-.save-flag svg {
-  width: 12px;
-  height: 12px;
-  color: var(--green-500);
-}
-
 /* ---------- Rows ---------- */
 
 .col-head {

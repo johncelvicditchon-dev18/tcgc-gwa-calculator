@@ -1,7 +1,6 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'tcgc-gwa-calculator-v1';
   const MAX_UNITS = 30;
   const GRADE_MIN = 1;
   const GRADE_MAX = 5;
@@ -9,8 +8,6 @@
 
   const rowsEl = document.getElementById('rows');
   const countPill = document.getElementById('countPill');
-  const saveFlag = document.getElementById('saveFlag');
-  const saveFlagText = document.getElementById('saveFlagText');
   const panelStatus = document.getElementById('panelStatus');
   const gwaValue = document.getElementById('gwaValue');
   const gwaDetail = document.getElementById('gwaDetail');
@@ -46,8 +43,6 @@
 
   let rows = [];
   let idCounter = 0;
-  let saveTimer = null;
-  let flagTimer = null;
   let toastTimer = null;
   let hasCalculated = false;
   let isDirty = false;
@@ -66,34 +61,6 @@
       grade: data.grade != null ? String(data.grade) : '',
       touched: { units: false, grade: false }
     };
-  }
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.rows) || parsed.rows.length === 0) return null;
-      return parsed;
-    } catch (error) {
-      return null;
-    }
-  }
-
-  function persist() {
-    try {
-      const payload = {
-        rows: rows.map((row) => ({
-          subject: row.subject,
-          units: row.units,
-          grade: row.grade
-        }))
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      return true;
-    } catch (error) {
-      return false;
-    }
   }
 
   /* ---------------------------------------------------------
@@ -509,35 +476,6 @@
   }
 
   /* ---------------------------------------------------------
-     Persistence feedback
-     --------------------------------------------------------- */
-
-  function scheduleSave() {
-    saveFlag.classList.add('is-visible');
-    saveFlagText.textContent = 'Saving…';
-    clearTimeout(saveTimer);
-    clearTimeout(flagTimer);
-
-    saveTimer = window.setTimeout(() => {
-      const ok = persist();
-      saveFlagText.textContent = ok ? 'Saved' : 'Not saved';
-      flagTimer = window.setTimeout(() => {
-        saveFlag.classList.remove('is-visible');
-      }, 1600);
-    }, 450);
-  }
-
-  function saveNow() {
-    const ok = persist();
-    saveFlag.classList.add('is-visible');
-    saveFlagText.textContent = ok ? 'Saved' : 'Not saved';
-    clearTimeout(flagTimer);
-    flagTimer = window.setTimeout(() => {
-      saveFlag.classList.remove('is-visible');
-    }, 1800);
-  }
-
-  /* ---------------------------------------------------------
      Toast
      --------------------------------------------------------- */
 
@@ -574,14 +512,12 @@
       render({ id: rows[0].id, field: 'subject' });
       resetResults();
       toast('Subject cleared.');
-      scheduleSave();
       return;
     }
 
     rows.splice(index, 1);
     render();
     markDirty();
-    saveNow();
   }
 
   function clearAll() {
@@ -594,7 +530,6 @@
     rows = [makeRow()];
     render({ id: rows[0].id, field: 'subject' });
     resetResults();
-    saveNow();
     toast('All subjects cleared.');
   }
 
@@ -608,7 +543,6 @@
     rows = SAMPLE_ROWS.map((item) => makeRow(item));
     render();
     markDirty();
-    saveNow();
     toast('Sample subjects loaded. Press Calculate GWA.');
   }
 
@@ -642,7 +576,6 @@
 
     updateCountPill();
     markDirty();
-    scheduleSave();
   });
 
   rowsEl.addEventListener('focusout', (event) => {
@@ -671,7 +604,6 @@
     updateRowUI(rowEl, row);
     updateCountPill();
     markDirty();
-    scheduleSave();
   });
 
   rowsEl.addEventListener('click', (event) => {
@@ -819,22 +751,14 @@
      Boot
      --------------------------------------------------------- */
 
-  const saved = loadState();
-  if (saved) {
-    rows = saved.rows.slice(0, MAX_ROWS).map((item) =>
-      makeRow({
-        subject: item && item.subject,
-        units: item && item.units,
-        grade: item && item.grade
-      })
-    );
+  // Every visit starts with a clean, empty calculator.
+  // Remove anything saved by older versions that persisted inputs.
+  try {
+    localStorage.removeItem('tcgc-gwa-calculator-v1');
+  } catch (error) {
+    // Storage may be unavailable; there is nothing to clear.
   }
-  if (rows.length === 0) rows = [makeRow()];
 
+  rows = [makeRow()];
   render();
-
-  if (saved) {
-    panelStatus.dataset.tone = 'info';
-    panelStatus.textContent = 'Saved subjects restored — press Calculate GWA to see your result.';
-  }
 })();

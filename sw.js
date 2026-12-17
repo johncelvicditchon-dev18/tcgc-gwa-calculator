@@ -1,7 +1,7 @@
 /* Tangub City Global College GWA Calculator — service worker
    Caches the app shell for offline use and serves cached Google Fonts when available. */
 
-const CACHE_VERSION = 'tcgc-gwa-v1';
+const CACHE_VERSION = 'tcgc-gwa-v2';
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 

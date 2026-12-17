@@ -76,6 +76,119 @@ img {
   max-width: 100%;
 }
 
+body.is-loading {
+  overflow: hidden;
+}
+
+/* ---------- App loading screen (three bouncing dots) ---------- */
+
+.app-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(520px 420px at 50% 38%, rgba(255, 255, 255, 0.07), transparent 65%),
+    linear-gradient(155deg, #0f5a3a 0%, #0a3f2a 48%, #052818 100%);
+  color: #fff;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.app-loader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.app-loader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: loader-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.app-loader-icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 24px;
+  box-shadow:
+    0 20px 40px -16px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.app-loader-title {
+  margin-top: 16px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.app-loader-dots {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  height: 26px;
+  margin-top: 12px;
+}
+
+.app-loader-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f0c266;
+  box-shadow: 0 0 12px rgba(240, 194, 102, 0.35);
+  animation: loader-bounce 1s ease-in-out infinite;
+}
+
+.app-loader-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.app-loader-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes loader-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-11px);
+    opacity: 1;
+  }
+}
+
+@keyframes loader-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-loader-inner {
+    animation: none;
+  }
+
+  .app-loader-dots span {
+    animation: none;
+    opacity: 0.85;
+  }
+}
+
 [hidden] {
   display: none !important;
 }

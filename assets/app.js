@@ -1,8 +1,9 @@
 (() => {
   'use strict';
 
+  const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v5';
+  const APP_VERSION = 'tcgc-gwa-v6';
   const MAX_UNITS = 30;
   const GRADE_MIN = 1;
   const GRADE_MAX = 5;
@@ -954,6 +955,49 @@
   }
 
   registerServiceWorker();
+
+  /* ---------------------------------------------------------
+     Loading screen
+     --------------------------------------------------------- */
+
+  function setupLoadingScreen() {
+    const loader = document.getElementById('appLoader');
+    const MIN_SHOW_MS = 700;
+    const MAX_WAIT_MS = 2400;
+    let hidden = false;
+
+    const hide = () => {
+      if (hidden) return;
+      hidden = true;
+      document.body.classList.remove('is-loading');
+      if (!loader) return;
+      loader.classList.add('is-hidden');
+      loader.setAttribute('aria-hidden', 'true');
+      window.setTimeout(() => {
+        if (loader.parentNode) loader.parentNode.removeChild(loader);
+      }, 450);
+    };
+
+    const finish = () => {
+      const elapsed = performance.now() - APP_STARTED_AT;
+      window.setTimeout(hide, Math.max(0, MIN_SHOW_MS - elapsed));
+    };
+
+    if (!loader) {
+      document.body.classList.remove('is-loading');
+      return;
+    }
+
+    if (document.readyState === 'complete') {
+      finish();
+    } else {
+      window.addEventListener('load', finish, { once: true });
+      // Safety net if an external resource (such as a web font) stalls.
+      window.setTimeout(finish, MAX_WAIT_MS);
+    }
+  }
+
+  setupLoadingScreen();
 
   /* ---------------------------------------------------------
      Boot

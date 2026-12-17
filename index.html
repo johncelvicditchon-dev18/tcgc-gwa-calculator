@@ -19,9 +19,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/styles.css" />
+  <noscript>
+    <style>
+      .app-loader { display: none !important; }
+      body.is-loading { overflow: auto !important; }
+    </style>
+  </noscript>
 </head>
-<body>
+<body class="is-loading">
   <a class="skip-link" href="#calculator">Skip to calculator</a>
+
+  <div class="app-loader" id="appLoader" role="status" aria-live="polite" aria-label="Loading GWA Calculator">
+    <div class="app-loader-inner">
+      <img class="app-loader-icon" src="assets/icons/icon-192.png" alt="" width="88" height="88" />
+      <p class="app-loader-title">GWA Calculator</p>
+      <span class="app-loader-dots" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+    </div>
+  </div>
 
   <div class="topstrip">
     <div class="shell topstrip-inner">

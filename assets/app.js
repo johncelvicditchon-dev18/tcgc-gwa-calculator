@@ -3,7 +3,7 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v9';
+  const APP_VERSION = 'tcgc-gwa-v10';
   const MAX_UNITS = 30;
   const GRADE_MIN = 1;
   const GRADE_MAX = 5;
@@ -149,7 +149,6 @@
     return `
       <div class="row" data-id="${row.id}">
         <div class="field field-subject">
-          <label class="mobile-label" for="subj-${row.id}">Subject</label>
           <input
             class="input"
             id="subj-${row.id}"
@@ -166,7 +165,6 @@
           />
         </div>
         <div class="field field-grade">
-          <label class="mobile-label is-center" for="grade-${row.id}">Grade</label>
           <input
             class="input"
             id="grade-${row.id}"
@@ -185,7 +183,6 @@
           <span class="field-msg" id="grade-msg-${row.id}" data-msg="grade"></span>
         </div>
         <div class="field field-units">
-          <label class="mobile-label is-center" for="units-${row.id}">Units</label>
           <input
             class="input"
             id="units-${row.id}"

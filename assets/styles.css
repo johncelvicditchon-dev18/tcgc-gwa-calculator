@@ -601,15 +601,6 @@ body.is-loading {
   min-width: 0;
 }
 
-.mobile-label {
-  display: none;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #7c877f;
-}
-
 .input {
   width: 100%;
   height: 46px;
@@ -1535,8 +1526,14 @@ body.is-loading {
     justify-content: space-between;
   }
 
+  /* Column labels appear once above the list, never repeated per row. */
   .col-head {
-    display: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 70px 58px var(--tap);
+    gap: 8px;
+    padding: 0 29px 6px;
+    font-size: 9px;
+    letter-spacing: 0.06em;
   }
 
   .rows {
@@ -1546,31 +1543,31 @@ body.is-loading {
     padding: 4px 16px 10px;
   }
 
-  /* One line per subject on phones: subject | units | grade | delete */
+  /* One line per subject on phones: subject | grade | units | delete */
   .row {
     position: relative;
     grid-template-columns: minmax(0, 1fr) 70px 58px var(--tap);
     column-gap: 8px;
     row-gap: 4px;
-    align-items: end;
+    align-items: start;
     padding: 12px;
     border: 1px solid var(--line);
     border-radius: 14px;
     background: #fff;
   }
 
-  /* Flatten fields into the row grid so labels sit above their own column */
+  /* Flatten fields into the row grid so inputs and messages align to columns */
   .field {
     display: contents;
   }
 
   .row .input {
     min-width: 0;
-    grid-row: 2;
+    grid-row: 1;
   }
 
   .row .field-msg {
-    grid-row: 3;
+    grid-row: 2;
   }
 
   .field-subject > * {
@@ -1585,17 +1582,6 @@ body.is-loading {
     grid-column: 3;
   }
 
-  .mobile-label {
-    display: block;
-    grid-row: 1;
-    font-size: 9px;
-    letter-spacing: 0.06em;
-  }
-
-  .mobile-label.is-center {
-    text-align: center;
-  }
-
   .brand-name {
     font-size: 11.5px;
     letter-spacing: 0.045em;
@@ -1603,8 +1589,8 @@ body.is-loading {
 
   .del {
     grid-column: 4;
-    grid-row: 1 / span 2;
-    align-self: end;
+    grid-row: 1;
+    align-self: start;
     width: var(--tap);
     height: 46px;
     border-radius: 10px;

@@ -106,11 +106,17 @@
   }
 
   function roundGwa(value) {
-    return Math.round(value * 100) / 100;
+    return Math.round(value * 1000) / 1000;
   }
 
+  // Computed GWA display (three decimals).
   function formatGwa(value) {
-    return roundGwa(value).toFixed(2);
+    return roundGwa(value).toFixed(3);
+  }
+
+  // Computation table keeps two decimals.
+  function formatGwaTable(value) {
+    return (Math.round(value * 100) / 100).toFixed(2);
   }
 
   /* ---------------------------------------------------------
@@ -291,7 +297,7 @@
       })
       .join('');
 
-    const gwaText = formatGwa(stats.gwa);
+    const gwaText = formatGwaTable(stats.gwa);
     calcTableBody.innerHTML = bodyHtml;
     calcTableFoot.innerHTML = `
       <tr>
@@ -372,7 +378,7 @@
 
     // GWA display
     if (hasGwa) {
-      const display = rounded.toFixed(2);
+      const display = rounded.toFixed(3);
       if (gwaValue.textContent !== display) {
         gwaValue.textContent = display;
         gwaValue.classList.remove('is-pop');
@@ -408,7 +414,7 @@
 
     // Stats
     // Mobile sticky result bar
-    mrGwa.textContent = hasGwa ? rounded.toFixed(2) : '—';
+    mrGwa.textContent = hasGwa ? rounded.toFixed(3) : '—';
     mrUnits.textContent = hasGwa ? `${formatUnits(stats.units)} units` : '0 units';
     mrBadge.textContent = shortStanding(rounded);
     mrBadge.dataset.tone = standing.tone;

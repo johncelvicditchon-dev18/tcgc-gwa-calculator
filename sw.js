@@ -1,9 +1,19 @@
 /* Tangub City Global College GWA Calculator — service worker
-   Caches the app shell for offline use and serves cached Google Fonts when available. */
+   - Precaches the app shell for offline use.
+   - Serves fresh files from the network when online and falls back to cache when offline.
+   - Automatically takes over when a new version is deployed (skipWaiting + clients.claim).
+   - Cleans up old caches on activate.
 
-const CACHE_VERSION = 'tcgc-gwa-v2';
+   CACHE VERSION MANAGEMENT
+   Bump CACHE_VERSION (and APP_VERSION in assets/app.js) whenever you deploy
+   a new build. The service worker byte changes, the browser installs it,
+   old caches are removed, and open pages show the "New version available"
+   update notice. */
+
+const CACHE_VERSION = 'tcgc-gwa-v3';
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
+const CACHE_PREFIX = 'tcgc-gwa-';
 
 const CORE_ASSETS = [
   './',
@@ -24,7 +34,10 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CORE_CACHE)
-      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then((cache) =>
+        // cache: 'reload' bypasses the HTTP cache so the new build is stored.
+        cache.addAll(CORE_ASSETS.map((url) => new Request(url, { cache: 'reload' })))
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -36,12 +49,24 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
+            .filter((key) => key.startsWith(CACHE_PREFIX))
             .filter((key) => key !== CORE_CACHE && key !== RUNTIME_CACHE)
             .map((key) => caches.delete(key))
         )
       )
       .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
+  if (data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ version: CACHE_VERSION });
+  }
 });
 
 self.addEventListener('fetch', (event) => {
@@ -59,7 +84,8 @@ self.addEventListener('fetch', (event) => {
   // Page navigations: try the network, fall back to the cached app shell.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      // cache: 'no-cache' revalidates with the server so new deployments show immediately.
+      fetch(request, { cache: 'no-cache' })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
@@ -80,7 +106,7 @@ self.addEventListener('fetch', (event) => {
   // Same-origin assets: network first so updates show immediately, cached copy when offline.
   if (url.origin === self.location.origin) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();

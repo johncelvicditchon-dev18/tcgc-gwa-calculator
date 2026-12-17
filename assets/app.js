@@ -1,6 +1,8 @@
 (() => {
   'use strict';
 
+  // Keep in sync with CACHE_VERSION in sw.js on every release.
+  const APP_VERSION = 'tcgc-gwa-v3';
   const MAX_UNITS = 30;
   const GRADE_MIN = 1;
   const GRADE_MAX = 5;
@@ -38,6 +40,9 @@
   const confirmIcon = document.getElementById('confirmIcon');
   const confirmOkBtn = document.getElementById('confirmOkBtn');
   const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+  const updateBanner = document.getElementById('updateBanner');
+  const updateReloadBtn = document.getElementById('updateReloadBtn');
+  const updateDismissBtn = document.getElementById('updateDismissBtn');
 
   const SAMPLE_ROWS = [
     { subject: 'Understanding the Self', units: '3', grade: '1.50' },
@@ -831,16 +836,124 @@
     }
   }
 
-  if (
-    'serviceWorker' in navigator &&
-    (location.protocol === 'https:' || location.protocol === 'http:')
-  ) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(() => {
-        // Offline support is an enhancement; ignore registration failures.
-      });
+  /* ---------------------------------------------------------
+     PWA: automatic updates, update notice, offline service worker
+     --------------------------------------------------------- */
+
+  let isReloading = false;
+
+  function showUpdateBanner() {
+    if (!updateBanner) return;
+    updateBanner.hidden = false;
+  }
+
+  function hideUpdateBanner() {
+    if (updateBanner) updateBanner.hidden = true;
+  }
+
+  if (updateReloadBtn) {
+    updateReloadBtn.addEventListener('click', () => {
+      isReloading = true;
+      hideUpdateBanner();
+      window.location.reload();
     });
   }
+  if (updateDismissBtn) updateDismissBtn.addEventListener('click', hideUpdateBanner);
+
+  function askWorkerVersion(worker) {
+    return new Promise((resolve) => {
+      if (!worker || typeof MessageChannel === 'undefined') {
+        resolve(null);
+        return;
+      }
+      try {
+        const channel = new MessageChannel();
+        const timer = window.setTimeout(() => resolve(null), 1500);
+        channel.port1.onmessage = (event) => {
+          window.clearTimeout(timer);
+          const data = event && event.data;
+          resolve(data && data.version ? data.version : null);
+          channel.port1.close();
+        };
+        worker.postMessage({ type: 'GET_VERSION' }, [channel.port2]);
+      } catch (error) {
+        resolve(null);
+      }
+    });
+  }
+
+  function registerServiceWorker() {
+    if (
+      !('serviceWorker' in navigator) ||
+      (location.protocol !== 'https:' && location.protocol !== 'http:')
+    ) {
+      return;
+    }
+
+    const swContainer = navigator.serviceWorker;
+    let updateShown = false;
+    let lastCheck = 0;
+    const CHECK_INTERVAL = 15 * 60 * 1000;
+
+    swContainer.addEventListener('controllerchange', async () => {
+      if (isReloading || updateShown) return;
+      // If this page already runs the new version, no reload notice is needed.
+      const version = await askWorkerVersion(swContainer.controller);
+      if (version && version === APP_VERSION) return;
+      updateShown = true;
+      showUpdateBanner();
+    });
+
+    const activateWaiting = (registration) => {
+      if (registration.waiting) {
+        registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
+    };
+
+    const checkForUpdate = (registration, force) => {
+      const now = Date.now();
+      if (!force && now - lastCheck < CHECK_INTERVAL) return;
+      lastCheck = now;
+      registration.update().catch(() => {
+        // Offline or temporarily unreachable: keep using the cached app shell.
+      });
+    };
+
+    window.addEventListener('load', () => {
+      navigator.serviceWorker
+        .register('sw.js', { updateViaCache: 'none' })
+        .then((registration) => {
+          activateWaiting(registration);
+
+          registration.addEventListener('updatefound', () => {
+            const newWorker = registration.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && swContainer.controller) {
+                // A new version is ready: activate it right away.
+                newWorker.postMessage({ type: 'SKIP_WAITING' });
+              }
+            });
+          });
+
+          // Check for a new deployment when the app returns to the foreground,
+          // when connectivity returns, and periodically while it stays open.
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') checkForUpdate(registration, false);
+          });
+          window.addEventListener('online', () => checkForUpdate(registration, true));
+          window.setInterval(() => checkForUpdate(registration, false), CHECK_INTERVAL);
+
+          // Also look for a fresh deployment shortly after startup.
+          window.setTimeout(() => checkForUpdate(registration, true), 3000);
+        })
+        .catch(() => {
+          // Offline support is an enhancement; ignore registration failures.
+        });
+    });
+  }
+
+  registerServiceWorker();
 
   /* ---------------------------------------------------------
      Boot

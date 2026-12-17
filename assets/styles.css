@@ -1206,6 +1206,118 @@ img {
   color: var(--muted);
 }
 
+/* ---------- Update notification ---------- */
+
+@keyframes update-banner-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.update-banner {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  z-index: 70;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "icon copy btn dismiss";
+  align-items: center;
+  gap: 12px;
+  width: min(620px, calc(100% - 24px));
+  padding: 11px 12px 11px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #0b4a30 0%, #062b1a 100%);
+  color: #fff;
+  box-shadow: 0 24px 48px -18px rgba(6, 40, 24, 0.65);
+  transform: translate(-50%, 0);
+  animation: update-banner-in 0.24s ease-out;
+}
+
+.update-banner-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #d9f2e2;
+}
+
+.update-banner-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.update-banner-copy {
+  grid-area: copy;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+  line-height: 1.35;
+}
+
+.update-banner-copy strong {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.update-banner-copy span {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.update-banner-btn {
+  grid-area: btn;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--green-800);
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.update-banner-btn:hover {
+  background: #eaf5ee;
+  color: var(--green-900);
+}
+
+.update-banner-dismiss {
+  grid-area: dismiss;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.update-banner-dismiss:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.update-banner-dismiss svg {
+  width: 18px;
+  height: 18px;
+}
+
 /* ---------- Toast ---------- */
 
 .toast {
@@ -1490,6 +1602,21 @@ img {
 
   .toast {
     bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .update-banner {
+    top: 10px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "icon copy dismiss"
+      "btn btn btn";
+    row-gap: 10px;
+    column-gap: 10px;
+    padding: 12px;
+  }
+
+  .update-banner-btn {
+    width: 100%;
   }
 
   .mobile-result {

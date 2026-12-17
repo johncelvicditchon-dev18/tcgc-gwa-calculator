@@ -177,6 +177,28 @@
     <span class="mr-badge" id="mrBadge" data-tone="neutral">No grades</span>
   </div>
 
+  <div class="update-banner" id="updateBanner" role="status" aria-live="polite" hidden>
+    <span class="update-banner-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 0 1-15.5 6.2" />
+        <path d="M3 12a9 9 0 0 1 15.5-6.2" />
+        <path d="M3 4v5h5" />
+        <path d="M21 20v-5h-5" />
+      </svg>
+    </span>
+    <div class="update-banner-copy">
+      <strong>Update available</strong>
+      <span>A newer version of the GWA Calculator is ready.</span>
+    </div>
+    <button class="btn btn-primary update-banner-btn" id="updateReloadBtn" type="button">Update now</button>
+    <button class="update-banner-dismiss" id="updateDismissBtn" type="button" aria-label="Dismiss update notice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <path d="M18 6L6 18" />
+        <path d="M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <dialog class="install-dialog" id="installDialog" aria-labelledby="installTitle">

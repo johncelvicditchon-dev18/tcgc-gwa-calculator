@@ -26,7 +26,8 @@ GWA CALCULATOR/
         ├── icon-maskable-512.png  Android adaptive (maskable) icon
         ├── apple-touch-icon.png   iOS home screen icon (opaque)
         └── source/
-            └── tcgc-app-icon.png  Original badge artwork for the icons
+            ├── gwa-app-icon.png   1024px master artwork for the current icons
+            └── tcgc-app-icon.png  Original badge artwork (previous icon set)
 ```
 
 ## File responsibilities

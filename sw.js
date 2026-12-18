@@ -5,12 +5,12 @@
    - Cleans up old caches on activate.
 
    CACHE VERSION MANAGEMENT
-   Bump CACHE_VERSION (and APP_VERSION in assets/app.js) whenever you deploy
+   Bump CACHE_VERSION (and APP_VERSION in assets/js/app.js) whenever you deploy
    a new build. The service worker byte changes, the browser installs it,
    old caches are removed, and open pages show the "New version available"
    update notice. */
 
-const CACHE_VERSION = 'tcgc-gwa-v10';
+const CACHE_VERSION = 'tcgc-gwa-v11';
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const CACHE_PREFIX = 'tcgc-gwa-';
@@ -19,9 +19,9 @@ const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/styles.css',
-  './assets/app.js',
-  './assets/tcgc-logo.png',
+  './assets/css/styles.css',
+  './assets/js/app.js',
+  './assets/images/tcgc-logo.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-512.png',

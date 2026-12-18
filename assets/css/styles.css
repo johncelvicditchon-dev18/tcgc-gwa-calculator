@@ -1497,12 +1497,20 @@ body.is-loading {
   }
 
   .header-actions .btn-install {
-    width: var(--tap);
-    padding: 0;
+    width: auto;
+    padding: 0 11px;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .header-actions .btn-install svg {
+    width: 15px;
+    height: 15px;
   }
 
   .btn-install-label {
-    display: none;
+    display: inline;
+    white-space: nowrap;
   }
 
   .btn-primary {
@@ -1804,6 +1812,23 @@ body.is-loading {
     display: none;
   }
 
+  .brand-name-full {
+    display: none;
+  }
+
+  .brand-name-short {
+    display: inline;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .header-inner {
     gap: 10px;
   }
@@ -1816,11 +1841,6 @@ body.is-loading {
 
   .scale-labels {
     font-size: 9px;
-  }
-
-  .brand-name {
-    font-size: 11px;
-    letter-spacing: 0.035em;
   }
 }
 
@@ -1944,6 +1964,10 @@ body.is-loading {
 
 /* Tiny phones: drop button icons so both labels stay on one line */
 @media (max-width: 345px) {
+  .brand-sub {
+    display: none;
+  }
+
   .btn-add svg,
   .btn-calc svg {
     display: none;

@@ -10,6 +10,9 @@ GWA CALCULATOR/
 ├── sw.js                       Service worker: offline cache + automatic updates
 ├── README.md                   Project overview (user-maintained)
 ├── .gitignore
+├── .well-known/
+│   └── assetlinks.json         Digital Asset Links for the Android APK
+├── android/                    Bubblewrap Trusted Web Activity project (APK source)
 ├── docs/
 │   └── PROJECT-STRUCTURE.md    This file
 └── assets/
@@ -36,12 +39,14 @@ GWA CALCULATOR/
 - **`assets/css/styles.css`** — design tokens (`:root` variables), layout, mobile rules, loading screen, dialogs, update banner.
 - **`assets/js/app.js`** — one IIFE containing grade/unit validation, rendering, GWA calculation, custom confirm dialog, loading screen timing, PWA install prompt, and service worker update checks.
 - **`sw.js`** — precaches the core app shell for offline use, serves fresh files when online and cached files when offline, cleans old caches on activate, and messages open pages about new versions.
+- **`.well-known/assetlinks.json`** — proves the Android APK and the website belong together, so the APK opens full-screen without a browser bar.
+- **`android/`** — Bubblewrap project that builds the signed APK; see `android/README.md` for build and release steps.
 
 ## Releasing an update
 
 1. Edit the source files.
 2. Bump the version in **both** places (they must match):
-   - `CACHE_VERSION` in `sw.js` (for example `'tcgc-gwa-v12'` → `'tcgc-gwa-v13'`)
+   - `CACHE_VERSION` in `sw.js` (for example `'tcgc-gwa-v13'` → `'tcgc-gwa-v14'`)
    - `APP_VERSION` in `assets/js/app.js`
 3. Commit and push to `main`; Vercel deploys automatically.
 4. Installed apps automatically fetch the new service worker, delete old caches, and show the **Update available** banner.

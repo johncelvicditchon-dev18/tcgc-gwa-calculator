@@ -1,0 +1,15 @@
+# Build outputs
+build/
+app/build/
+.gradle/
+local.properties
+*.apk
+*.aab
+*.idsig
+build.log
+
+# Generated Play Store listing icon (not needed for the APK)
+store_icon.png
+
+# Release signing key and local credentials (never commit)
+keystore/

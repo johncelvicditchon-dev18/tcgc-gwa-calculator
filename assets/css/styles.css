@@ -1153,10 +1153,18 @@ body.is-loading {
   color: var(--green-700);
 }
 
+.install-dialog .install-apk {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 16px;
+  border-radius: 12px;
+  text-decoration: none;
+}
+
 .install-dialog .install-close {
   width: 100%;
   min-height: 46px;
-  margin-top: 20px;
+  margin-top: 10px;
   border-radius: 12px;
 }
 

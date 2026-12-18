@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ph.edu.tcgc.gwacalculator",
+      "sha256_cert_fingerprints": [
+        "04:4A:5B:EC:E8:7E:63:DC:32:1D:8E:2E:74:A6:A3:C3:CC:C9:7E:95:FE:FA:C9:68:EE:2A:C6:EC:15:19:1A:62"
+      ]
+    }
+  }
+]

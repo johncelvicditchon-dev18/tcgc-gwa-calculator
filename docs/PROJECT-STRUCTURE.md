@@ -21,10 +21,10 @@ GWA CALCULATOR/
     │   ├── tcgc-logo.png       College seal used in the page header
     │   └── preview.png         Preview screenshot
     └── icons/
-        ├── icon-192.png        PWA "any" icon (favicon, loader, install dialog)
-        ├── icon-512.png        PWA "any" icon (splash / install prompt)
-        ├── icon-maskable-512.png  Android adaptive (maskable) icon
-        ├── apple-touch-icon.png   iOS home screen icon (opaque)
+        ├── icon-192.png        PWA "any" icon (circular; favicon, loader, install dialog)
+        ├── icon-512.png        PWA "any" icon (circular; splash / install prompt)
+        ├── icon-maskable-512.png  Android adaptive (maskable) icon (full-bleed square)
+        ├── apple-touch-icon.png   iOS home screen icon (opaque, circular badge on cream)
         └── source/
             ├── gwa-app-icon.png   1024px master artwork for the current icons
             └── tcgc-app-icon.png  Original badge artwork (previous icon set)
@@ -41,7 +41,7 @@ GWA CALCULATOR/
 
 1. Edit the source files.
 2. Bump the version in **both** places (they must match):
-   - `CACHE_VERSION` in `sw.js` (for example `'tcgc-gwa-v11'` → `'tcgc-gwa-v12'`)
+   - `CACHE_VERSION` in `sw.js` (for example `'tcgc-gwa-v12'` → `'tcgc-gwa-v13'`)
    - `APP_VERSION` in `assets/js/app.js`
 3. Commit and push to `main`; Vercel deploys automatically.
 4. Installed apps automatically fetch the new service worker, delete old caches, and show the **Update available** banner.

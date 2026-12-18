@@ -115,7 +115,7 @@ body.is-loading {
 .app-loader-icon {
   width: 88px;
   height: 88px;
-  border-radius: 24px;
+  border-radius: 50%;
   box-shadow:
     0 20px 40px -16px rgba(0, 0, 0, 0.55),
     0 0 0 1px rgba(255, 255, 255, 0.12);
@@ -1098,7 +1098,7 @@ body.is-loading {
 .install-dialog-icon {
   width: 56px;
   height: 56px;
-  border-radius: 15px;
+  border-radius: 50%;
   box-shadow: 0 0 0 1px var(--line-soft), 0 10px 22px -12px rgba(6, 52, 31, 0.5);
 }
 

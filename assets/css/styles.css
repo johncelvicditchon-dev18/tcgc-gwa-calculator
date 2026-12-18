@@ -121,20 +121,12 @@ body.is-loading {
     0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
-.app-loader-title {
-  margin-top: 16px;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: #fff;
-}
-
 .app-loader-dots {
   display: flex;
   align-items: flex-end;
   gap: 9px;
   height: 26px;
-  margin-top: 12px;
+  margin-top: 18px;
 }
 
 .app-loader-dots span {

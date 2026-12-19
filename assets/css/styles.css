@@ -728,7 +728,7 @@ body.is-loading {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.62fr) minmax(340px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   align-items: start;
 }
@@ -738,12 +738,6 @@ body.is-loading {
   flex-direction: column;
   gap: 28px;
   min-width: 0;
-}
-
-.side {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
 }
 
 #calculator,
@@ -1082,163 +1076,6 @@ body.is-loading {
   color: var(--ink-soft);
 }
 
-/* ---------- Summary card ---------- */
-
-.summary-card {
-  position: relative;
-  overflow: hidden;
-  padding: 26px;
-  border-color: rgba(6, 47, 31, 0.9);
-  background:
-    radial-gradient(120% 85% at 100% 0%, rgba(196, 146, 58, 0.22), transparent 55%),
-    radial-gradient(90% 60% at 0% 100%, rgba(27, 132, 87, 0.3), transparent 60%),
-    linear-gradient(158deg, #0f5738 0%, #0a4129 52%, #062e1e 100%);
-  color: #fff;
-  box-shadow:
-    0 30px 60px -34px rgba(6, 47, 31, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.summary-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  background-size: 16px 16px;
-  opacity: 0.5;
-  mask-image: linear-gradient(200deg, #000 0%, transparent 45%);
-  -webkit-mask-image: linear-gradient(200deg, #000 0%, transparent 45%);
-  z-index: 0;
-}
-
-.summary-card > * {
-  position: relative;
-  z-index: 1;
-}
-
-.summary-label {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.68);
-}
-
-.gwa-display {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.gwa-number {
-  font-size: clamp(3.1rem, 6vw, 4rem);
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: #fff;
-  text-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
-}
-
-.gwa-number.is-placeholder {
-  color: rgba(255, 255, 255, 0.32);
-}
-
-.gwa-number.is-pop {
-  animation: gwa-pop 0.28s ease;
-}
-
-@keyframes gwa-pop {
-  0% {
-    transform: scale(0.97);
-    opacity: 0.7;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.gwa-denom {
-  font-size: 14px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.58);
-}
-
-.gwa-rounded {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 12px;
-  padding: 5px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: rgba(255, 255, 255, 0.9);
-  font-variant-numeric: tabular-nums;
-}
-
-.gwa-detail {
-  margin-top: 9px;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.72);
-}
-
-/* Scale */
-
-.scale {
-  margin-top: 24px;
-}
-
-.scale-track {
-  position: relative;
-  height: 10px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #2f9a60 0%, #6fae57 28%, #c2a940 50%, #cf7c3f 74%, #c34a41 100%);
-  box-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, 0.28),
-    0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-.scale-marker {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 3px solid #fff;
-  background: var(--green-600);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
-  transform: translate(-50%, -50%);
-  transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-  opacity: 0;
-}
-
-.scale-marker.is-visible {
-  opacity: 1;
-}
-
-.scale-labels {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 9px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.58);
-}
-
-.scale-labels span:nth-child(2) {
-  transform: translateX(-2px);
-}
-
 /* Computation card */
 
 .computation-card {
@@ -1352,49 +1189,6 @@ body.is-loading {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--green-700);
-}
-
-.gwa-label {
-  margin-top: 0;
-  font-size: 10px;
-}
-
-.formula {
-  margin-top: 20px;
-  padding-top: 14px;
-  border-top: 1px dashed rgba(255, 255, 255, 0.16);
-  font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.6);
-  letter-spacing: 0.01em;
-}
-
-.formula-label {
-  font-weight: 800;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.summary-notice {
-  margin-top: 14px;
-  padding: 10px 12px;
-  border: 1px solid rgba(246, 221, 164, 0.26);
-  border-radius: 10px;
-  background: rgba(246, 221, 164, 0.09);
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.5;
-  color: #f4e2b6;
-}
-
-.summary-disclaimer {
-  margin-top: 16px;
-  padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-left: 3px solid rgba(240, 203, 126, 0.65);
-  border-radius: 10px;
-  background: rgba(2, 20, 12, 0.22);
-  font-size: 11.5px;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.74);
 }
 
 /* ---------- Install dialog ---------- */
@@ -2013,23 +1807,6 @@ body.is-loading {
   outline-offset: 4px;
 }
 
-@media (min-width: 1021px) {
-  .side {
-    position: sticky;
-    top: 100px;
-  }
-}
-
-@media (max-width: 1020px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .side {
-    position: static;
-  }
-}
-
 @media (max-width: 840px) {
   .nav-toggle {
     display: inline-flex;
@@ -2368,10 +2145,6 @@ body.is-loading {
     padding: 9px 11px;
   }
 
-  .summary-card {
-    padding: 20px;
-  }
-
   .computation-card {
     padding: 18px 16px 20px;
   }
@@ -2519,16 +2292,6 @@ body.is-loading {
   }
 }
 
-@media (max-width: 430px) {
-  .gwa-number {
-    font-size: 3rem;
-  }
-
-  .scale-labels {
-    font-size: 9px;
-  }
-}
-
 @media (max-width: 380px) {
   .shell {
     width: calc(100% - 24px);
@@ -2622,24 +2385,12 @@ body.is-loading {
     margin: 0 14px 12px;
   }
 
-  .summary-card {
-    padding: 18px 16px;
-  }
-
   .computation-card {
     padding: 16px 14px 18px;
   }
 
   .guide-card {
     padding: 16px 14px;
-  }
-
-  .gwa-number {
-    font-size: 2.75rem;
-  }
-
-  .formula {
-    font-size: 11px;
   }
 
   .mobile-result {

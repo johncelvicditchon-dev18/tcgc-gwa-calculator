@@ -3,9 +3,10 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v26';
+  const APP_VERSION = 'tcgc-gwa-v27';
   const MAX_UNITS = 30;
-  const MAX_PREV_UNITS = 300;
+  const MAX_SEMESTER_UNITS = 100;
+  const MAX_SEMESTERS = 20;
   const GRADE_MIN = 1;
   const GRADE_MAX = 5;
   const MAX_ROWS = 40;
@@ -26,17 +27,24 @@
   const mrGwa = document.getElementById('mrGwa');
   const mrUnits = document.getElementById('mrUnits');
 
+  const calcCard = document.getElementById('calculator');
   const calcMode = document.getElementById('calcMode');
-  const prevPanel = document.getElementById('prevPanel');
-  const prevGwaInput = document.getElementById('prevGwa');
-  const prevUnitsInput = document.getElementById('prevUnits');
-  const prevGwaMsg = document.getElementById('prevGwaMsg');
-  const prevUnitsMsg = document.getElementById('prevUnitsMsg');
+  const calcTitle = document.getElementById('calcTitle');
+  const cardSub = document.getElementById('cardSub');
+  const addBtnLabel = document.getElementById('addBtnLabel');
+  const hintText = document.getElementById('hintText');
+  const colName = document.getElementById('colName');
+  const colGrade = document.getElementById('colGrade');
+  const colUnits = document.getElementById('colUnits');
   const gwaLabel = document.getElementById('gwaLabel');
   const resultLabel = document.getElementById('resultLabel');
   const formulaLabel = document.getElementById('formulaLabel');
   const formulaText = document.getElementById('formulaText');
   const mrLabel = document.getElementById('mrLabel');
+  const calcTableCaption = document.getElementById('calcTableCaption');
+  const tableColName = document.getElementById('tableColName');
+  const tableColGwa = document.getElementById('tableColGwa');
+  const tableColUnits = document.getElementById('tableColUnits');
 
   const addBtn = document.getElementById('addBtn');
   const clearBtn = document.getElementById('clearBtn');
@@ -56,16 +64,12 @@
   const updateDismissBtn = document.getElementById('updateDismissBtn');
 
   let rows = [];
+  let semesters = [];
   let idCounter = 0;
   let toastTimer = null;
   let hasCalculated = false;
   let isDirty = false;
   let mode = 'semestral';
-  const previous = {
-    gwa: '',
-    units: '',
-    touched: { gwa: false, units: false }
-  };
 
   /* ---------------------------------------------------------
      Model helpers
@@ -80,6 +84,16 @@
       units: data.units != null ? String(data.units) : '',
       grade: data.grade != null ? String(data.grade) : '',
       touched: { units: false, grade: false }
+    };
+  }
+
+  function makeSemester(data = {}) {
+    return {
+      id: newId(),
+      semester: data.semester != null ? String(data.semester) : '',
+      gwa: data.gwa != null ? String(data.gwa) : '',
+      units: data.units != null ? String(data.units) : '',
+      touched: { gwa: false, units: false }
     };
   }
 
@@ -121,7 +135,7 @@
     return { ok: true, value: Math.round(value * 10) / 10 };
   }
 
-  function validatePrevGwa(raw) {
+  function validateSemesterGwa(raw) {
     const text = String(raw ?? '').trim();
     if (!text) return { ok: false, empty: true, message: 'Required' };
     const value = toNumber(text);
@@ -135,14 +149,17 @@
     return { ok: true, value: Math.round(value * 1000) / 1000 };
   }
 
-  function validatePrevUnits(raw) {
+  function validateSemesterUnits(raw) {
     const text = String(raw ?? '').trim();
     if (!text) return { ok: false, empty: true, message: 'Required' };
     const value = toNumber(text);
     if (Number.isNaN(value)) return { ok: false, empty: false, message: 'Numbers only' };
-    if (value <= 0) return { ok: false, empty: false, message: 'Must be above 0' };
-    if (value > MAX_PREV_UNITS) return { ok: false, empty: false, message: `Max ${MAX_PREV_UNITS}` };
-    return { ok: true, value };
+    const rounded = Math.round(value * 100) / 100;
+    if (rounded <= 0) return { ok: false, empty: false, message: 'Must be above 0' };
+    if (rounded > MAX_SEMESTER_UNITS) {
+      return { ok: false, empty: false, message: `Max ${MAX_SEMESTER_UNITS}` };
+    }
+    return { ok: true, value: rounded };
   }
 
   function formatUnits(value) {
@@ -156,6 +173,12 @@
   // Computed GWA display (three decimals).
   function formatGwa(value) {
     return roundGwa(value).toFixed(3);
+  }
+
+  // Semester GWAs keep two decimals, or three when a third is entered.
+  function formatGwaEntry(value) {
+    const fixed = roundGwa(value).toFixed(3);
+    return fixed.endsWith('0') ? fixed.slice(0, -1) : fixed;
   }
 
   // Computation table keeps two decimals.
@@ -242,11 +265,101 @@
       </div>`;
   }
 
+  function semesterPlaceholder(index) {
+    const number = index + 1;
+    const mod100 = number % 100;
+    const mod10 = number % 10;
+    let suffix = 'th';
+    if (mod100 < 11 || mod100 > 13) {
+      if (mod10 === 1) suffix = 'st';
+      else if (mod10 === 2) suffix = 'nd';
+      else if (mod10 === 3) suffix = 'rd';
+    }
+    return `${number}${suffix} Semester`;
+  }
+
+  function semesterTemplate(semester, index) {
+    const label = index + 1;
+    return `
+      <div class="row row-semester" data-id="${semester.id}">
+        <div class="field field-subject field-semester">
+          <input
+            class="input"
+            id="semester-${semester.id}"
+            data-field="semester"
+            type="text"
+            value="${escapeHtml(semester.semester)}"
+            placeholder="${semesterPlaceholder(index)}"
+            aria-label="Semester ${label}"
+            autocomplete="off"
+            autocapitalize="words"
+            enterkeyhint="next"
+            spellcheck="false"
+            maxlength="60"
+          />
+        </div>
+        <div class="field field-grade field-semester-gwa">
+          <input
+            class="input"
+            id="semester-gwa-${semester.id}"
+            data-field="gwa"
+            type="text"
+            inputmode="decimal"
+            value="${escapeHtml(semester.gwa)}"
+            placeholder="1.75"
+            aria-label="Semester GWA for semester ${label}"
+            aria-describedby="semester-gwa-msg-${semester.id}"
+            autocomplete="off"
+            enterkeyhint="next"
+            spellcheck="false"
+            maxlength="5"
+          />
+          <span class="field-msg" id="semester-gwa-msg-${semester.id}" data-msg="gwa"></span>
+        </div>
+        <div class="field field-units">
+          <input
+            class="input"
+            id="semester-units-${semester.id}"
+            data-field="units"
+            type="text"
+            inputmode="decimal"
+            value="${escapeHtml(semester.units)}"
+            placeholder="21"
+            aria-label="Total units for semester ${label}"
+            aria-describedby="semester-units-msg-${semester.id}"
+            autocomplete="off"
+            enterkeyhint="done"
+            spellcheck="false"
+            maxlength="6"
+          />
+          <span class="field-msg" id="semester-units-msg-${semester.id}" data-msg="units"></span>
+        </div>
+        <button class="del" type="button" data-action="delete" aria-label="Remove semester ${label}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18" />
+            <path d="M8 6V3.5h8V6" />
+            <path d="M5.5 6l1 14.5h11l1-14.5" />
+            <path d="M10 10.5v6M14 10.5v6" />
+          </svg>
+        </button>
+      </div>`;
+  }
+
+  function activeList() {
+    return mode === 'cumulative' ? semesters : rows;
+  }
+
   function render(focusTarget) {
-    rowsEl.innerHTML = rows.map(rowTemplate).join('');
-    rows.forEach((row) => {
-      const rowEl = rowsEl.querySelector(`.row[data-id="${row.id}"]`);
-      if (rowEl) updateRowUI(rowEl, row);
+    const isCumulative = mode === 'cumulative';
+    rowsEl.innerHTML = isCumulative
+      ? semesters.map(semesterTemplate).join('')
+      : rows.map(rowTemplate).join('');
+
+    (isCumulative ? semesters : rows).forEach((item) => {
+      const rowEl = rowsEl.querySelector(`.row[data-id="${item.id}"]`);
+      if (!rowEl) return;
+      if (isCumulative) updateSemesterRowUI(rowEl, item);
+      else updateRowUI(rowEl, item);
     });
     updateCountPill();
 
@@ -269,7 +382,26 @@
     }, 0);
   }
 
+  function completeSemesterCount() {
+    return semesters.reduce((count, semester) => {
+      const gwaOk = validateSemesterGwa(semester.gwa).ok;
+      const unitsOk = validateSemesterUnits(semester.units).ok;
+      return gwaOk && unitsOk ? count + 1 : count;
+    }, 0);
+  }
+
   function updateCountPill() {
+    if (mode === 'cumulative') {
+      const total = semesters.length;
+      const complete = completeSemesterCount();
+      if (complete === total) {
+        countPill.textContent = `${total} semester${total === 1 ? '' : 's'}`;
+      } else {
+        countPill.textContent = `${complete} of ${total} ready`;
+      }
+      return;
+    }
+
     const graded = gradedCount();
     if (graded === rows.length) {
       countPill.textContent = `${rows.length} subject${rows.length === 1 ? '' : 's'}`;
@@ -296,11 +428,47 @@
     });
   }
 
+  function updateSemesterRowUI(rowEl, semester) {
+    ['gwa', 'units'].forEach((field) => {
+      const input = rowEl.querySelector(`[data-field="${field}"]`);
+      const message = rowEl.querySelector(`[data-msg="${field}"]`);
+      if (!input) return;
+
+      const result =
+        field === 'gwa'
+          ? validateSemesterGwa(semester.gwa)
+          : validateSemesterUnits(semester.units);
+      const raw = String(semester[field]).trim();
+      const otherRaw = String(field === 'gwa' ? semester.units : semester.gwa).trim();
+      const showError =
+        !result.ok && (semester.touched[field] || raw !== '' || otherRaw !== '');
+
+      input.classList.toggle('is-invalid', showError);
+      input.setAttribute('aria-invalid', showError ? 'true' : 'false');
+      if (message) message.textContent = showError ? result.message : '';
+    });
+  }
+
+  function updateActiveRowUIs() {
+    const isCumulative = mode === 'cumulative';
+    activeList().forEach((item) => {
+      const rowEl = rowsEl.querySelector(`.row[data-id="${item.id}"]`);
+      if (!rowEl) return;
+      if (isCumulative) updateSemesterRowUI(rowEl, item);
+      else updateRowUI(rowEl, item);
+    });
+  }
+
   /* ---------------------------------------------------------
      Computation
      --------------------------------------------------------- */
 
   const DEFAULT_EMPTY_TEXT = 'Press Calculate GWA to generate the computation table.';
+  const CUMULATIVE_EMPTY_TEXT = 'Press Solve Cumulative to generate the computation table.';
+
+  function computationEmptyText() {
+    return mode === 'cumulative' ? CUMULATIVE_EMPTY_TEXT : DEFAULT_EMPTY_TEXT;
+  }
 
   function hasRowContent(row) {
     return (
@@ -310,50 +478,70 @@
     );
   }
 
+  function hasSemesterNumericContent(semester) {
+    return String(semester.gwa).trim() !== '' || String(semester.units).trim() !== '';
+  }
+
   function renderComputation(stats) {
-    const bodyHtml = rows
-      .map((row, index) => {
-        if (!hasRowContent(row)) return '';
-        const unitsResult = validateUnits(row.units);
-        const gradeResult = validateGrade(row.grade);
-        const included = unitsResult.ok && gradeResult.ok;
-        const subject = String(row.subject).trim() || `Subject ${index + 1}`;
-        const gradeText = gradeResult.ok
-          ? gradeResult.value.toFixed(2)
-          : String(row.grade).trim() || '—';
-        const unitsText = unitsResult.ok
-          ? formatUnits(unitsResult.value)
-          : String(row.units).trim() || '—';
-        const pointsText = included
-          ? (unitsResult.value * gradeResult.value).toFixed(2)
-          : '—';
+    const bodyHtml = stats.isCumulative
+      ? semesters
+          .map((semester, index) => {
+            if (!hasSemesterNumericContent(semester)) return '';
+            const gwaResult = validateSemesterGwa(semester.gwa);
+            const unitsResult = validateSemesterUnits(semester.units);
+            const included = gwaResult.ok && unitsResult.ok;
+            const name = String(semester.semester).trim() || `Semester ${index + 1}`;
+            const gwaText = gwaResult.ok
+              ? formatGwaEntry(gwaResult.value)
+              : String(semester.gwa).trim() || '—';
+            const unitsText = unitsResult.ok
+              ? formatUnits(unitsResult.value)
+              : String(semester.units).trim() || '—';
+            const pointsText = included
+              ? (unitsResult.value * gwaResult.value).toFixed(2)
+              : '—';
 
-        return `
-          <tr${included ? '' : ' class="is-excluded"'}>
-            <td title="${escapeHtml(subject)}">${escapeHtml(subject)}</td>
-            <td class="num">${escapeHtml(gradeText)}</td>
-            <td class="num">${escapeHtml(unitsText)}</td>
-            <td class="num">${pointsText}</td>
-          </tr>`;
-      })
-      .join('');
+            return `
+              <tr${included ? '' : ' class="is-excluded"'}>
+                <td title="${escapeHtml(name)}">${escapeHtml(name)}</td>
+                <td class="num">${escapeHtml(gwaText)}</td>
+                <td class="num">${escapeHtml(unitsText)}</td>
+                <td class="num">${pointsText}</td>
+              </tr>`;
+          })
+          .join('')
+      : rows
+          .map((row, index) => {
+            if (!hasRowContent(row)) return '';
+            const unitsResult = validateUnits(row.units);
+            const gradeResult = validateGrade(row.grade);
+            const included = unitsResult.ok && gradeResult.ok;
+            const subject = String(row.subject).trim() || `Subject ${index + 1}`;
+            const gradeText = gradeResult.ok
+              ? gradeResult.value.toFixed(2)
+              : String(row.grade).trim() || '—';
+            const unitsText = unitsResult.ok
+              ? formatUnits(unitsResult.value)
+              : String(row.units).trim() || '—';
+            const pointsText = included
+              ? (unitsResult.value * gradeResult.value).toFixed(2)
+              : '—';
 
-    const resultGwa = stats.isCumulative ? stats.cumulative : stats.gwa;
-    const gwaText = formatGwa(resultGwa);
-    const totalUnits = stats.isCumulative ? stats.totalUnits : stats.units;
-    const totalPoints = stats.isCumulative ? stats.totalPoints : stats.points;
+            return `
+              <tr${included ? '' : ' class="is-excluded"'}>
+                <td title="${escapeHtml(subject)}">${escapeHtml(subject)}</td>
+                <td class="num">${escapeHtml(gradeText)}</td>
+                <td class="num">${escapeHtml(unitsText)}</td>
+                <td class="num">${pointsText}</td>
+              </tr>`;
+          })
+          .join('');
 
-    const previousRow = stats.isCumulative
-      ? `
-          <tr class="is-previous">
-            <td title="Previous academic record">Previous record</td>
-            <td class="num">${stats.prevGwaResult.value.toFixed(2)}</td>
-            <td class="num">${formatUnits(stats.prevUnitsResult.value)}</td>
-            <td class="num">${(stats.prevGwaResult.value * stats.prevUnitsResult.value).toFixed(2)}</td>
-          </tr>`
-      : '';
+    const gwaText = formatGwa(stats.gwa);
+    const totalUnits = stats.units;
+    const totalPoints = stats.points;
 
-    calcTableBody.innerHTML = bodyHtml + previousRow;
+    calcTableBody.innerHTML = bodyHtml;
     calcTableFoot.innerHTML = `
       <tr>
         <th scope="row">Total</th>
@@ -378,10 +566,10 @@
     tableWrap.hidden = true;
     tableWrap.classList.remove('is-stale');
     computationEmpty.hidden = false;
-    computationEmpty.textContent = message || DEFAULT_EMPTY_TEXT;
+    computationEmpty.textContent = message || computationEmptyText();
   }
 
-  function computeStats() {
+  function computeSubjectStats() {
     let units = 0;
     let points = 0;
     let graded = 0;
@@ -408,47 +596,64 @@
       invalid += 1;
     });
 
-    const gwa = units > 0 ? points / units : null;
-    const isCumulative = mode === 'cumulative';
-
-    let prevGwaResult = { ok: false, empty: true };
-    let prevUnitsResult = { ok: false, empty: true };
-    let prevValid = false;
-    let totalUnits = units;
-    let totalPoints = points;
-    let cumulative = null;
-
-    if (isCumulative) {
-      prevGwaResult = validatePrevGwa(previous.gwa);
-      prevUnitsResult = validatePrevUnits(previous.units);
-      prevValid = prevGwaResult.ok && prevUnitsResult.ok;
-      if (prevValid) {
-        totalUnits = units + prevUnitsResult.value;
-        totalPoints = points + prevGwaResult.value * prevUnitsResult.value;
-        cumulative = units > 0 ? totalPoints / totalUnits : null;
-      }
-    }
-
     return {
       units,
       points,
       graded,
       pending,
       invalid,
-      gwa,
-      isCumulative,
-      prevGwaResult,
-      prevUnitsResult,
-      prevValid,
-      totalUnits,
-      totalPoints,
-      cumulative
+      gwa: units > 0 ? points / units : null,
+      isCumulative: false
     };
+  }
+
+  function computeSemesterStats() {
+    let units = 0;
+    let points = 0;
+    let complete = 0;
+    let pending = 0;
+    let invalid = 0;
+
+    semesters.forEach((semester) => {
+      const gwaRaw = String(semester.gwa).trim();
+      const unitsRaw = String(semester.units).trim();
+      const gwaResult = validateSemesterGwa(semester.gwa);
+      const unitsResult = validateSemesterUnits(semester.units);
+
+      if (gwaResult.ok && unitsResult.ok) {
+        units += unitsResult.value;
+        points += unitsResult.value * gwaResult.value;
+        complete += 1;
+        return;
+      }
+
+      // Semester names alone do not count as a started record.
+      if (gwaRaw === '' && unitsRaw === '') {
+        pending += 1;
+        return;
+      }
+
+      invalid += 1;
+    });
+
+    return {
+      units,
+      points,
+      graded: complete,
+      pending,
+      invalid,
+      gwa: units > 0 ? points / units : null,
+      isCumulative: true
+    };
+  }
+
+  function computeStats() {
+    return mode === 'cumulative' ? computeSemesterStats() : computeSubjectStats();
   }
 
   function updateSummary() {
     const stats = computeStats();
-    const result = stats.isCumulative ? stats.cumulative : stats.gwa;
+    const result = stats.gwa;
     const hasGwa = result !== null;
     const rounded = hasGwa ? roundGwa(result) : null;
 
@@ -472,7 +677,7 @@
       }
       gwaValue.classList.remove('is-placeholder');
       if (stats.isCumulative) {
-        gwaDetail.textContent = `Previous ${formatUnits(stats.prevUnitsResult.value)} units at ${stats.prevGwaResult.value.toFixed(2)} combined with ${formatUnits(stats.units)} term units.`;
+        gwaDetail.textContent = `Weighted across ${stats.graded} semester${stats.graded === 1 ? '' : 's'} and ${formatUnits(stats.units)} total units.`;
       } else {
         gwaDetail.textContent =
           stats.graded === rows.length
@@ -484,13 +689,7 @@
       gwaValue.classList.add('is-placeholder');
       gwaValue.classList.remove('is-pop');
       if (stats.isCumulative) {
-        if (!stats.prevValid && stats.units === 0) {
-          gwaDetail.textContent = 'Add this term’s grades, plus your previous GWA and completed units.';
-        } else if (!stats.prevValid) {
-          gwaDetail.textContent = 'Enter your previous GWA and completed units to compute your Cumulative GWA.';
-        } else {
-          gwaDetail.textContent = 'Add grades for this term to compute your Cumulative GWA.';
-        }
+        gwaDetail.textContent = 'Add each semester’s GWA and total units to see your Cumulative GWA.';
       } else {
         gwaDetail.textContent = 'Add a grade to see your weighted average.';
       }
@@ -508,12 +707,10 @@
       scaleMarker.classList.remove('is-visible');
     }
 
-    // Stats
     // Mobile sticky result bar
     mrGwa.textContent = hasGwa ? rounded.toFixed(3) : '0.00';
     if (hasGwa) {
-      const displayUnits = stats.isCumulative ? stats.totalUnits : stats.units;
-      mrUnits.textContent = `${formatUnits(displayUnits)} units`;
+      mrUnits.textContent = `${formatUnits(stats.units)} units`;
     } else {
       mrUnits.textContent = '0 units';
     }
@@ -521,7 +718,8 @@
     // Notices
     if (stats.invalid > 0) {
       const noun = stats.invalid === 1 ? 'entry is' : 'entries are';
-      summaryNotice.textContent = `${stats.invalid} ${noun} excluded from the total — check the highlighted grades and units.`;
+      const checkText = stats.isCumulative ? 'semester GWA and total units' : 'grades and units';
+      summaryNotice.textContent = `${stats.invalid} ${noun} excluded from the total — check the highlighted ${checkText}.`;
       summaryNotice.hidden = false;
       panelStatus.dataset.tone = 'error';
       panelStatus.textContent = `${stats.invalid} ${noun} excluded. Fix the highlighted fields to include ${stats.invalid === 1 ? 'it' : 'them'}.`;
@@ -551,37 +749,45 @@
     if (calcBtnLabel) calcBtnLabel.textContent = isDirty ? calcDirtyLabel() : calcIdleLabel();
   }
 
-  function updatePrevUI() {
-    const gwaResult = validatePrevGwa(previous.gwa);
-    const unitsResult = validatePrevUnits(previous.units);
-    if (!prevGwaInput || !prevUnitsInput) return { gwaResult, unitsResult };
-
-    const gwaRaw = previous.gwa.trim();
-    const unitsRaw = previous.units.trim();
-    const showGwaError = !gwaResult.ok && (previous.touched.gwa || gwaRaw !== '' || unitsRaw !== '');
-    const showUnitsError = !unitsResult.ok && (previous.touched.units || unitsRaw !== '' || gwaRaw !== '');
-
-    prevGwaInput.classList.toggle('is-invalid', showGwaError);
-    prevGwaInput.setAttribute('aria-invalid', showGwaError ? 'true' : 'false');
-    if (prevGwaMsg) prevGwaMsg.textContent = showGwaError ? gwaResult.message : '';
-
-    prevUnitsInput.classList.toggle('is-invalid', showUnitsError);
-    prevUnitsInput.setAttribute('aria-invalid', showUnitsError ? 'true' : 'false');
-    if (prevUnitsMsg) prevUnitsMsg.textContent = showUnitsError ? unitsResult.message : '';
-
-    return { gwaResult, unitsResult };
-  }
-
   function applyModeUI() {
     const isCumulative = mode === 'cumulative';
-    if (prevPanel) prevPanel.hidden = !isCumulative;
+    if (calcCard) calcCard.classList.toggle('is-cumulative', isCumulative);
+    if (calcTitle) calcTitle.textContent = isCumulative ? 'Semester records' : 'Subject grades';
+    if (cardSub) {
+      cardSub.textContent = isCumulative
+        ? 'Enter Semester, Semester GWA, and TOTAL units for each semester. Semester GWA uses 1.00 – 5.00 (up to 3 decimals).'
+        : 'Units may include decimals such as 1.5 or 2.5. Grades use 0.10 steps (1.00 – 5.00).';
+    }
+    if (colName) colName.textContent = isCumulative ? 'Semester' : 'Subject';
+    if (colGrade) colGrade.textContent = isCumulative ? 'Semester GWA' : 'Grade';
+    if (colUnits) colUnits.textContent = isCumulative ? 'Total units' : 'Units';
+    if (addBtnLabel) addBtnLabel.textContent = isCumulative ? 'Add semester' : 'Add subject';
+    if (hintText) {
+      hintText.innerHTML = isCumulative
+        ? 'Tip: fill in each semester’s GWA and total units, or press <kbd>Enter</kbd> in total units to add the next semester, then press Solve Cumulative.'
+        : 'Tip: press <kbd>Enter</kbd> in the units field to add the next subject, then press Calculate.';
+    }
+    if (tableWrap) {
+      tableWrap.setAttribute(
+        'aria-label',
+        isCumulative ? 'Computation per semester' : 'Computation per subject'
+      );
+    }
+    if (calcTableCaption) {
+      calcTableCaption.textContent = isCumulative
+        ? 'Semester GWA, total units, and weighted points per semester and totals'
+        : 'Quality points per subject and totals';
+    }
+    if (tableColName) tableColName.textContent = isCumulative ? 'Semester' : 'Subject';
+    if (tableColGwa) tableColGwa.textContent = isCumulative ? 'GWA' : 'Grade';
+    if (tableColUnits) tableColUnits.textContent = 'Units';
     if (gwaLabel) gwaLabel.textContent = isCumulative ? 'Cumulative computation' : 'Computation';
     if (resultLabel) resultLabel.textContent = isCumulative ? 'Cumulative GWA' : 'Computed GWA';
     if (mrLabel) mrLabel.textContent = isCumulative ? 'Cumulative GWA' : 'General weighted average';
     if (formulaLabel) formulaLabel.textContent = isCumulative ? 'Cumulative GWA' : 'GWA';
     if (formulaText) {
       formulaText.textContent = isCumulative
-        ? '= (previous GWA × previous units + Σ(grade × units)) ÷ total units'
+        ? '= Σ(semester GWA × total units) ÷ Σ total units'
         : '= Σ(grade × units) ÷ Σ units';
     }
     updateCalcBtnLabel();
@@ -593,15 +799,19 @@
     isDirty = false;
     calcBtn.classList.remove('is-dirty');
     applyModeUI();
+    render();
     const stats = updateSummary();
-    clearComputation(
-      mode === 'cumulative'
-        ? 'Press Solve Cumulative to generate the computation table.'
-        : DEFAULT_EMPTY_TEXT
-    );
-    if (mode === 'cumulative' && stats.invalid === 0) {
+    clearComputation(computationEmptyText());
+    if (stats.invalid === 0) {
       panelStatus.dataset.tone = 'info';
-      panelStatus.textContent = 'Enter your previous GWA and completed units, then solve for your Cumulative GWA.';
+      if (mode === 'cumulative') {
+        panelStatus.textContent =
+          stats.gwa !== null
+            ? 'Press Solve Cumulative to compute your Cumulative GWA.'
+            : 'Enter each semester’s GWA and total units, then press Solve Cumulative.';
+      } else {
+        panelStatus.textContent = 'Press Calculate GWA to compute your weighted average.';
+      }
     }
   }
 
@@ -614,11 +824,12 @@
           : 'Press Calculate GWA to compute your weighted average.';
       return;
     }
-    if (isDirty) return;
-    isDirty = true;
-    if (!tableWrap.hidden) tableWrap.classList.add('is-stale');
-    calcBtn.classList.add('is-dirty');
-    updateCalcBtnLabel();
+    if (!isDirty) {
+      isDirty = true;
+      if (!tableWrap.hidden) tableWrap.classList.add('is-stale');
+      calcBtn.classList.add('is-dirty');
+      updateCalcBtnLabel();
+    }
     panelStatus.dataset.tone = 'info';
     panelStatus.textContent =
       mode === 'cumulative'
@@ -631,19 +842,45 @@
     isDirty = false;
     calcBtn.classList.remove('is-dirty');
     updateCalcBtnLabel();
-    clearComputation(
-      mode === 'cumulative'
-        ? 'Press Solve Cumulative to generate the computation table.'
-        : DEFAULT_EMPTY_TEXT
-    );
+    clearComputation(computationEmptyText());
     updateSummary();
   }
 
+  function firstSemesterToFix() {
+    for (const semester of semesters) {
+      if (!hasSemesterNumericContent(semester)) continue;
+      if (!validateSemesterGwa(semester.gwa).ok) return { semester, field: 'gwa' };
+      if (!validateSemesterUnits(semester.units).ok) return { semester, field: 'units' };
+    }
+    const fallback = semesters.find((semester) => String(semester.semester).trim() !== '') || semesters[0];
+    return fallback ? { semester: fallback, field: 'gwa' } : null;
+  }
+
+  function focusSemesterTarget(target) {
+    if (!target || !target.semester) return;
+    const rowEl = rowsEl.querySelector(`.row[data-id="${target.semester.id}"]`);
+    const input = rowEl && rowEl.querySelector(`[data-field="${target.field}"]`);
+    if (input) input.focus();
+  }
+
   function calculate() {
-    if (mode === 'cumulative') {
-      previous.touched.gwa = true;
-      previous.touched.units = true;
-      updatePrevUI();
+    const isCumulative = mode === 'cumulative';
+    if (isCumulative) {
+      const hasNumeric = semesters.some(hasSemesterNumericContent);
+      semesters.forEach((semester) => {
+        if (hasSemesterNumericContent(semester)) {
+          semester.touched.gwa = true;
+          semester.touched.units = true;
+        }
+      });
+      if (!hasNumeric) {
+        const target = firstSemesterToFix();
+        if (target && target.semester) {
+          target.semester.touched.gwa = true;
+          target.semester.touched.units = true;
+        }
+      }
+      updateActiveRowUIs();
     }
 
     const stats = updateSummary();
@@ -654,45 +891,36 @@
     if (stats.gwa === null) {
       hasCalculated = false;
       clearComputation(
-        stats.isCumulative
-          ? 'Add units and a grade for at least one subject this term, then press Solve Cumulative.'
+        isCumulative
+          ? 'Add a semester GWA and total units for at least one semester, then press Solve Cumulative.'
           : 'Add units and a grade for at least one subject, then press Calculate GWA.'
       );
+      if (isCumulative) {
+        const target = firstSemesterToFix();
+        if (stats.invalid > 0) {
+          panelStatus.dataset.tone = 'error';
+          panelStatus.textContent = 'Fix the highlighted semester fields to compute your Cumulative GWA.';
+          toast('Fix the highlighted semester fields to calculate Cumulative GWA.');
+        } else {
+          panelStatus.dataset.tone = 'info';
+          panelStatus.textContent = 'Enter each semester’s GWA and total units, then press Solve Cumulative.';
+          toast('Add a semester GWA and total units to calculate Cumulative GWA.');
+        }
+        focusSemesterTarget(target);
+        return;
+      }
       if (stats.invalid === 0) {
         panelStatus.dataset.tone = 'info';
-        panelStatus.textContent = stats.isCumulative
-          ? 'Add this term’s subjects, then solve for your Cumulative GWA.'
-          : 'Add units and a grade for at least one subject, then calculate.';
+        panelStatus.textContent = 'Add units and a grade for at least one subject, then calculate.';
       }
-      toast(
-        stats.isCumulative
-          ? 'Add units and grades for this term to calculate Cumulative GWA.'
-          : 'Add units and grades to calculate your GWA.'
-      );
-      return;
-    }
-
-    if (stats.isCumulative && !stats.prevValid) {
-      hasCalculated = false;
-      clearComputation('Enter your previous GWA and completed units, then press Solve Cumulative.');
-      const hasInvalidPrevious =
-        (!stats.prevGwaResult.ok && !stats.prevGwaResult.empty) ||
-        (!stats.prevUnitsResult.ok && !stats.prevUnitsResult.empty);
-      panelStatus.dataset.tone = hasInvalidPrevious ? 'error' : 'info';
-      panelStatus.textContent = hasInvalidPrevious
-        ? 'Fix the highlighted previous record fields to compute Cumulative GWA.'
-        : 'Enter your previous GWA and completed units to compute Cumulative GWA.';
-      toast(panelStatus.textContent);
-      if (!stats.prevGwaResult.ok && prevGwaInput) prevGwaInput.focus();
-      else if (prevUnitsInput) prevUnitsInput.focus();
+      toast('Add units and grades to calculate your GWA.');
       return;
     }
 
     hasCalculated = true;
     renderComputation(stats);
-    const result = stats.isCumulative ? stats.cumulative : stats.gwa;
     const label = modeResultLabel();
-    const display = formatGwa(result);
+    const display = formatGwa(stats.gwa);
     if (stats.invalid === 0) {
       panelStatus.dataset.tone = 'info';
       panelStatus.textContent = `${label} calculated: ${display}.`;
@@ -744,6 +972,36 @@
 
     rows.splice(index, 1);
     render();
+    updateSummary();
+    markDirty();
+  }
+
+  function addSemester(options = {}) {
+    if (semesters.length >= MAX_SEMESTERS) {
+      toast(`You can add up to ${MAX_SEMESTERS} semesters.`);
+      return;
+    }
+    const semester = makeSemester();
+    semesters.push(semester);
+    render({ id: semester.id, field: 'semester' });
+    if (!options.silent) toast('New semester added.');
+  }
+
+  function removeSemester(id) {
+    const index = semesters.findIndex((semester) => semester.id === id);
+    if (index === -1) return;
+
+    if (semesters.length === 1) {
+      semesters[0] = makeSemester();
+      render({ id: semesters[0].id, field: 'semester' });
+      resetResults();
+      toast('Semester cleared.');
+      return;
+    }
+
+    semesters.splice(index, 1);
+    render();
+    updateSummary();
     markDirty();
   }
 
@@ -753,54 +1011,77 @@
     );
   }
 
-  function hasPreviousContent() {
-    return previous.gwa.trim() !== '' || previous.units.trim() !== '';
+  function hasSemesterContent() {
+    return semesters.some(
+      (semester) =>
+        semester.semester.trim() !== '' ||
+        semester.gwa.trim() !== '' ||
+        semester.units.trim() !== ''
+    );
   }
 
   async function clearAll() {
-    if (hasAnyContent() || (mode === 'cumulative' && hasPreviousContent())) {
+    const isCumulative = mode === 'cumulative';
+    const hasContent = isCumulative ? hasSemesterContent() : hasAnyContent();
+    if (hasContent) {
       const ok = await customConfirm({
-        title: 'Clear all subjects?',
-        message:
-          mode === 'cumulative'
-            ? 'This will remove all subjects, grades, units, your previous record, and the computed result. This cannot be undone.'
-            : 'This will remove all subjects, grades, units, and the computed result. This cannot be undone.',
+        title: isCumulative ? 'Clear all semesters?' : 'Clear all subjects?',
+        message: isCumulative
+          ? 'This will remove all semester records, their GWAs, total units, and the computed result. This cannot be undone.'
+          : 'This will remove all subjects, grades, units, and the computed result. This cannot be undone.',
         confirmLabel: 'Clear all',
         tone: 'danger'
       });
       if (!ok) return;
     }
-    rows = [makeRow()];
-    previous.gwa = '';
-    previous.units = '';
-    previous.touched.gwa = false;
-    previous.touched.units = false;
-    if (prevGwaInput) prevGwaInput.value = '';
-    if (prevUnitsInput) prevUnitsInput.value = '';
-    updatePrevUI();
-    render({ id: rows[0].id, field: 'subject' });
+
+    if (isCumulative) {
+      semesters = [makeSemester()];
+      render({ id: semesters[0].id, field: 'semester' });
+    } else {
+      rows = [makeRow()];
+      render({ id: rows[0].id, field: 'subject' });
+    }
     resetResults();
-    toast(mode === 'cumulative' ? 'All subjects and previous record cleared.' : 'All subjects cleared.');
+    toast(isCumulative ? 'All semester records cleared.' : 'All subjects cleared.');
   }
 
   /* ---------------------------------------------------------
      Events
      --------------------------------------------------------- */
 
-  rowsEl.addEventListener('input', (event) => {
+  function rowContext(event) {
     const input = event.target.closest('input[data-field]');
-    if (!input) return;
-
+    if (!input) return null;
     const rowEl = input.closest('.row');
-    const row = rows.find((item) => item.id === rowEl.dataset.id);
-    if (!row) return;
-
+    if (!rowEl) return null;
     const field = input.dataset.field;
-    row[field] = input.value;
 
-    if (field === 'units' || field === 'grade') {
-      row.touched[field] = true;
-      updateRowUI(rowEl, row);
+    if (mode === 'cumulative') {
+      const semester = semesters.find((item) => item.id === rowEl.dataset.id);
+      if (!semester || !['semester', 'gwa', 'units'].includes(field)) return null;
+      return { input, rowEl, item: semester, field, isCumulative: true };
+    }
+
+    const row = rows.find((item) => item.id === rowEl.dataset.id);
+    if (!row || !['subject', 'grade', 'units'].includes(field)) return null;
+    return { input, rowEl, item: row, field, isCumulative: false };
+  }
+
+  rowsEl.addEventListener('input', (event) => {
+    const context = rowContext(event);
+    if (!context) return;
+    const { item, rowEl, field, isCumulative } = context;
+    item[field] = context.input.value;
+
+    if (isCumulative) {
+      if (field === 'gwa' || field === 'units') {
+        item.touched[field] = true;
+        updateSemesterRowUI(rowEl, item);
+      }
+    } else if (field === 'units' || field === 'grade') {
+      item.touched[field] = true;
+      updateRowUI(rowEl, item);
     }
 
     updateCountPill();
@@ -808,29 +1089,41 @@
   });
 
   rowsEl.addEventListener('focusout', (event) => {
-    const input = event.target.closest('input[data-field]');
-    if (!input) return;
+    const context = rowContext(event);
+    if (!context) return;
+    const { item, rowEl, field, isCumulative } = context;
 
-    const rowEl = input.closest('.row');
-    const row = rows.find((item) => item.id === rowEl.dataset.id);
-    if (!row) return;
+    if (isCumulative) {
+      if (field !== 'gwa' && field !== 'units') return;
+      item.touched[field] = true;
+      const result =
+        field === 'gwa' ? validateSemesterGwa(item[field]) : validateSemesterUnits(item[field]);
+      if (result.ok) {
+        const normalised = field === 'gwa' ? formatGwaEntry(result.value) : formatUnits(result.value);
+        item[field] = normalised;
+        context.input.value = normalised;
+      }
+      updateSemesterRowUI(rowEl, item);
+      updateCountPill();
+      markDirty();
+      return;
+    }
 
-    const field = input.dataset.field;
     if (field !== 'units' && field !== 'grade') return;
 
-    row.touched[field] = true;
+    item.touched[field] = true;
 
-    const result = field === 'units' ? validateUnits(row[field]) : validateGrade(row[field]);
+    const result = field === 'units' ? validateUnits(item[field]) : validateGrade(item[field]);
     if (result.ok) {
       // Normalise on blur so entries look consistent.
       const normalised = field === 'units'
         ? String(Math.round(result.value * 100) / 100)
         : result.value.toFixed(2);
-      row[field] = normalised;
-      input.value = normalised;
+      item[field] = normalised;
+      context.input.value = normalised;
     }
 
-    updateRowUI(rowEl, row);
+    updateRowUI(rowEl, item);
     updateCountPill();
     markDirty();
   });
@@ -840,30 +1133,55 @@
     if (!button) return;
     const rowEl = button.closest('.row');
     if (!rowEl) return;
-    removeRow(rowEl.dataset.id);
+    if (mode === 'cumulative') removeSemester(rowEl.dataset.id);
+    else removeRow(rowEl.dataset.id);
   });
 
   rowsEl.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter') return;
-    const input = event.target.closest('input[data-field]');
-    if (!input) return;
+    const context = rowContext(event);
+    if (!context) return;
+    const { rowEl, item, field, isCumulative } = context;
 
-    const rowEl = input.closest('.row');
-    const row = rows.find((item) => item.id === rowEl.dataset.id);
-    if (!row) return;
+    if (isCumulative) {
+      if (field === 'semester') {
+        event.preventDefault();
+        const gwaInput = rowEl.querySelector('[data-field="gwa"]');
+        if (gwaInput) gwaInput.focus();
+        return;
+      }
+      if (field === 'gwa') {
+        event.preventDefault();
+        const unitsInput = rowEl.querySelector('[data-field="units"]');
+        if (unitsInput) unitsInput.focus();
+        return;
+      }
+      if (field === 'units') {
+        const gwaResult = validateSemesterGwa(item.gwa);
+        const unitsResult = validateSemesterUnits(item.units);
+        if (!gwaResult.ok || !unitsResult.ok) return;
+        event.preventDefault();
+        if (semesters.length >= MAX_SEMESTERS) {
+          toast(`You can add up to ${MAX_SEMESTERS} semesters.`);
+          return;
+        }
+        addSemester();
+      }
+      return;
+    }
 
     // Grade is followed by units in the row, so Enter moves to units.
-    if (input.dataset.field === 'grade') {
+    if (field === 'grade') {
       event.preventDefault();
       const unitsInput = rowEl.querySelector('[data-field="units"]');
       if (unitsInput) unitsInput.focus();
       return;
     }
 
-    if (input.dataset.field !== 'units') return;
+    if (field !== 'units') return;
 
-    const unitsResult = validateUnits(row.units);
-    const gradeResult = validateGrade(row.grade);
+    const unitsResult = validateUnits(item.units);
+    const gradeResult = validateGrade(item.grade);
     if (!unitsResult.ok || !gradeResult.ok) return;
 
     event.preventDefault();
@@ -874,58 +1192,14 @@
     addRow();
   });
 
-  addBtn.addEventListener('click', () => addRow());
+  addBtn.addEventListener('click', () => {
+    if (mode === 'cumulative') addSemester();
+    else addRow();
+  });
   clearBtn.addEventListener('click', clearAll);
   calcBtn.addEventListener('click', calculate);
 
   if (calcMode) calcMode.addEventListener('change', handleModeChange);
-
-  if (prevGwaInput) {
-    prevGwaInput.addEventListener('input', () => {
-      previous.gwa = prevGwaInput.value;
-      updatePrevUI();
-      markDirty();
-    });
-    prevGwaInput.addEventListener('focusout', () => {
-      previous.touched.gwa = true;
-      const result = validatePrevGwa(previous.gwa);
-      if (result.ok) {
-        const normalised = result.value.toFixed(2);
-        previous.gwa = normalised;
-        prevGwaInput.value = normalised;
-      }
-      updatePrevUI();
-      markDirty();
-    });
-  }
-
-  if (prevUnitsInput) {
-    prevUnitsInput.addEventListener('input', () => {
-      previous.units = prevUnitsInput.value;
-      updatePrevUI();
-      markDirty();
-    });
-    prevUnitsInput.addEventListener('focusout', () => {
-      previous.touched.units = true;
-      const result = validatePrevUnits(previous.units);
-      if (result.ok) {
-        const normalised = formatUnits(result.value);
-        previous.units = normalised;
-        prevUnitsInput.value = normalised;
-      }
-      updatePrevUI();
-      markDirty();
-    });
-  }
-
-  [prevGwaInput, prevUnitsInput].forEach((input) => {
-    if (!input) return;
-    input.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter') return;
-      event.preventDefault();
-      calculate();
-    });
-  });
 
   /* ---------------------------------------------------------
      Custom confirmation dialog (replaces browser confirm popups)
@@ -1247,6 +1521,7 @@
   }
 
   rows = [makeRow()];
+  semesters = [makeSemester()];
   if (calcMode) calcMode.value = mode;
   applyModeUI();
   render();

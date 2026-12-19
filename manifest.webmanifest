@@ -2,7 +2,7 @@
   "id": "./",
   "name": "TCGC GWA CALCULATOR",
   "short_name": "GWA Calculator",
-  "description": "Unit-weighted General Weighted Average (GWA) and Cumulative GWA calculator for Tangub City Global College students. Works offline and installs like an app.",
+  "description": "Semestral General Weighted Average (GWA) and Cumulative GWA calculator for Tangub City Global College students. Add subject grades for a term, or each semester’s GWA and total units. Works offline and installs like an app.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",

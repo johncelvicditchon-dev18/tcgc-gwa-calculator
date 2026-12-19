@@ -460,6 +460,11 @@ body.is-loading {
   padding-inline: 18px;
 }
 
+.btn-add,
+.btn-calc {
+  white-space: nowrap;
+}
+
 .btn-add:hover {
   border-color: var(--green-500);
   background: var(--green-050);
@@ -695,88 +700,6 @@ body.is-loading {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Cumulative previous-record panel ---------- */
-
-.prev-panel {
-  margin: 0 24px 16px;
-  padding: 14px 16px;
-  border: 1px solid rgba(17, 104, 67, 0.14);
-  border-radius: 14px;
-  background: linear-gradient(180deg, rgba(238, 246, 241, 0.92) 0%, rgba(248, 246, 240, 0.85) 100%);
-  animation: row-in 0.22s ease both;
-}
-
-.prev-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.prev-badge {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex: none;
-  border: 1px solid rgba(17, 104, 67, 0.16);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--green-700);
-  box-shadow: var(--shadow-sm);
-}
-
-.prev-badge svg {
-  width: 16px;
-  height: 16px;
-}
-
-.prev-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.prev-title {
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--green-900);
-}
-
-.prev-sub {
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-
-.prev-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.prev-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-
-.prev-label {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-.prev-panel .input {
-  background: #fff;
-  font-variant-numeric: tabular-nums;
-}
-
 /* ---------- Rows ---------- */
 
 .col-head {
@@ -793,6 +716,14 @@ body.is-loading {
 
 .col-center {
   text-align: center;
+}
+
+.calc-card.is-cumulative .col-head {
+  letter-spacing: 0.06em;
+}
+
+.calc-card.is-cumulative .field-semester .input {
+  font-weight: 600;
 }
 
 .rows {
@@ -1235,13 +1166,6 @@ body.is-loading {
 
 .calc-table tbody tr.is-excluded td {
   color: rgba(255, 255, 255, 0.5);
-}
-
-.calc-table tbody tr.is-previous td {
-  border-top: 1px dashed rgba(240, 203, 126, 0.3);
-  background: rgba(255, 255, 255, 0.05);
-  font-weight: 700;
-  color: #fff;
 }
 
 .calc-table tfoot th,
@@ -1960,15 +1884,6 @@ body.is-loading {
     font-size: 13px;
   }
 
-  .prev-panel {
-    margin: 0 16px 12px;
-    padding: 12px;
-  }
-
-  .prev-fields {
-    gap: 10px;
-  }
-
   /* Column labels appear once above the list, never repeated per row. */
   .col-head {
     display: grid;
@@ -1998,6 +1913,12 @@ body.is-loading {
     border-radius: 14px;
     background: #fff;
     box-shadow: var(--shadow-sm);
+  }
+
+  /* Semester mode swaps the narrow grade/units columns for GWA/total units. */
+  .calc-card.is-cumulative .col-head,
+  .calc-card.is-cumulative .row {
+    grid-template-columns: minmax(0, 1fr) 76px 66px var(--tap);
   }
 
   .row:last-child {
@@ -2304,19 +2225,6 @@ body.is-loading {
     padding: 16px 14px 10px;
   }
 
-  .prev-panel {
-    margin: 0 12px 10px;
-    padding: 10px;
-  }
-
-  .prev-fields {
-    gap: 8px;
-  }
-
-  .prev-label {
-    font-size: 9.5px;
-  }
-
   .rows {
     padding: 4px 12px 10px;
     gap: 9px;
@@ -2326,6 +2234,15 @@ body.is-loading {
     grid-template-columns: minmax(0, 1fr) 60px 50px var(--tap);
     column-gap: 6px;
     padding: 10px;
+  }
+
+  .calc-card.is-cumulative .col-head,
+  .calc-card.is-cumulative .row {
+    grid-template-columns: minmax(0, 1fr) 66px 58px var(--tap);
+  }
+
+  .calc-card.is-cumulative .col-head {
+    column-gap: 6px;
   }
 
   .card-foot {

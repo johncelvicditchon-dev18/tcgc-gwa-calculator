@@ -37,7 +37,7 @@ GWA CALCULATOR/
 
 - **`index.html`** — page structure only; references CSS, JS, manifest, and icons by relative path.
 - **`assets/css/styles.css`** — design tokens (`:root` variables), layout, mobile rules, loading screen, dialogs, update banner.
-- **`assets/js/app.js`** — one IIFE containing grade/unit validation, rendering, semestral GWA and cumulative GWA calculation, custom confirm dialog, loading screen timing, PWA install prompt, and service worker update checks.
+- **`assets/js/app.js`** — one IIFE containing grade/unit and semester GWA/total-unit validation, rendering, semestral GWA and cumulative GWA calculation, custom confirm dialog, loading screen timing, PWA install prompt, and service worker update checks.
 - **`sw.js`** — precaches the core app shell for offline use, serves fresh files when online and cached files when offline, cleans old caches on activate, and messages open pages about new versions.
 - **`.well-known/assetlinks.json`** — proves the Android APK and the website belong together, so the APK opens full-screen without a browser bar.
 - **`android/`** — Bubblewrap project that builds the signed APK; see `android/README.md` for build and release steps.
@@ -46,7 +46,7 @@ GWA CALCULATOR/
 
 1. Edit the source files.
 2. Bump the version in **both** places (they must match):
-   - `CACHE_VERSION` in `sw.js` (for example `'tcgc-gwa-v26'` → `'tcgc-gwa-v27'`)
+   - `CACHE_VERSION` in `sw.js` (for example `'tcgc-gwa-v27'` → `'tcgc-gwa-v28'`)
    - `APP_VERSION` in `assets/js/app.js`
 3. Commit and push to `main`; Vercel deploys automatically.
 4. Installed apps automatically fetch the new service worker, delete old caches, and show the **Update available** banner.

@@ -4,18 +4,18 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>TCGC GWA &amp; Cumulative GWA Calculator | Tangub City Global College</title>
-  <meta name="description" content="A clean, unit-weighted General Weighted Average (GWA) and Cumulative GWA calculator for Tangub City Global College students. Add subjects, units, and grades on the 1.00–5.00 scale." />
+  <meta name="description" content="A clean, unit-weighted Semestral GWA and Cumulative GWA calculator for Tangub City Global College students. Add subject grades for a term, or add each semester’s GWA and total units on the 1.00–5.00 scale." />
   <meta name="author" content="Tangub City Global College" />
   <meta name="robots" content="index, follow" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Tangub City Global College" />
   <meta property="og:title" content="TCGC GWA &amp; Cumulative GWA Calculator" />
-  <meta property="og:description" content="Compute your semestral GWA or cumulative GWA on the 1.00–5.00 scale, online or offline." />
+  <meta property="og:description" content="Compute your Semestral GWA from subject grades or your Cumulative GWA from each semester’s GWA and total units, on the 1.00–5.00 scale, online or offline." />
   <meta property="og:url" content="https://tcgc-gwa-calculator.vercel.app/" />
   <meta property="og:image" content="https://tcgc-gwa-calculator.vercel.app/assets/icons/icon-512.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="TCGC GWA &amp; Cumulative GWA Calculator" />
-  <meta name="twitter:description" content="Compute your semestral GWA or cumulative GWA on the 1.00–5.00 scale, online or offline." />
+  <meta name="twitter:description" content="Compute your Semestral GWA from subject grades or your Cumulative GWA from each semester’s GWA and total units, online or offline." />
   <meta name="twitter:image" content="https://tcgc-gwa-calculator.vercel.app/assets/icons/icon-512.png" />
   <meta name="theme-color" content="#0a3f2a" />
   <meta name="color-scheme" content="light" />
@@ -96,7 +96,7 @@
         <div class="card-head">
           <div class="card-head-text">
             <h2 id="calcTitle">Subject grades</h2>
-            <p class="card-sub">Units may include decimals such as 1.5 or 2.5. Grades use 0.10 steps (1.00 – 5.00).</p>
+            <p class="card-sub" id="cardSub">Units may include decimals such as 1.5 or 2.5. Grades use 0.10 steps (1.00 – 5.00).</p>
           </div>
           <div class="head-tools">
             <div class="select-wrap">
@@ -110,38 +110,10 @@
           </div>
         </div>
 
-        <div class="prev-panel" id="prevPanel" hidden>
-          <div class="prev-head">
-            <span class="prev-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
-                <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z" />
-                <path d="M9 8h6M9 11.5h4" />
-              </svg>
-            </span>
-            <div class="prev-copy">
-              <span class="prev-title">Previous academic record</span>
-              <span class="prev-sub">Enter your last cumulative GWA and total completed units. This term’s subjects are added below.</span>
-            </div>
-          </div>
-          <div class="prev-fields">
-            <div class="prev-field">
-              <label class="prev-label" for="prevGwa">Previous GWA</label>
-              <input class="input" id="prevGwa" type="text" inputmode="decimal" placeholder="1.75" autocomplete="off" spellcheck="false" maxlength="5" aria-describedby="prevGwaMsg" />
-              <span class="field-msg" id="prevGwaMsg" data-msg="prevGwa"></span>
-            </div>
-            <div class="prev-field">
-              <label class="prev-label" for="prevUnits">Completed units</label>
-              <input class="input" id="prevUnits" type="text" inputmode="decimal" placeholder="48" autocomplete="off" spellcheck="false" maxlength="6" aria-describedby="prevUnitsMsg" />
-              <span class="field-msg" id="prevUnitsMsg" data-msg="prevUnits"></span>
-            </div>
-          </div>
-        </div>
-
         <div class="col-head" aria-hidden="true">
-          <span>Subject</span>
-          <span class="col-center">Grade</span>
-          <span class="col-center">Units</span>
+          <span id="colName">Subject</span>
+          <span class="col-center" id="colGrade">Grade</span>
+          <span class="col-center" id="colUnits">Units</span>
           <span></span>
         </div>
 
@@ -151,7 +123,7 @@
         <div class="card-foot">
           <button class="btn btn-add" id="addBtn" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-            Add subject
+            <span id="addBtnLabel">Add subject</span>
           </button>
           <button class="btn btn-primary btn-calc" id="calcBtn" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -162,7 +134,7 @@
             <span id="calcBtnLabel">Calculate GWA</span>
           </button>
           <button class="btn btn-danger-link" id="clearBtn" type="button">Reset</button>
-          <p class="hint">Tip: press <kbd>Enter</kbd> in the units field to add the next subject, then press Calculate.</p>
+          <p class="hint" id="hintText">Tip: press <kbd>Enter</kbd> in the units field to add the next subject, then press Calculate.</p>
         </div>
       </section>
 
@@ -176,12 +148,12 @@
             <p class="computation-empty" id="computationEmpty">Press Calculate GWA to generate the computation table.</p>
             <div class="table-wrap" id="tableWrap" role="region" aria-label="Computation per subject" hidden>
               <table class="calc-table">
-                <caption class="sr-only">Quality points per subject and totals</caption>
+                <caption class="sr-only" id="calcTableCaption">Quality points per subject and totals</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Subject</th>
-                    <th scope="col" class="num">Grade</th>
-                    <th scope="col" class="num">Units</th>
+                    <th scope="col" id="tableColName">Subject</th>
+                    <th scope="col" class="num" id="tableColGwa">Grade</th>
+                    <th scope="col" class="num" id="tableColUnits">Units</th>
                     <th scope="col" class="num">Total</th>
                   </tr>
                 </thead>

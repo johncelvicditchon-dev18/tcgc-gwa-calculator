@@ -234,38 +234,6 @@ body.is-loading {
   margin-inline: auto;
 }
 
-/* ---------- Top strip ---------- */
-
-.topstrip {
-  background: linear-gradient(90deg, var(--green-950) 0%, var(--green-900) 60%, #08402a 100%);
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.topstrip-inner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 34px;
-}
-
-.topstrip-item {
-  color: #fff;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-}
-
-.topstrip-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 0 3px rgba(196, 146, 58, 0.18);
-}
-
 /* ---------- Header ---------- */
 
 .site-header {
@@ -1790,10 +1758,6 @@ body.is-loading {
 @media (max-width: 720px) {
   .shell {
     width: min(1180px, 100% - 32px);
-  }
-
-  .topstrip {
-    display: none;
   }
 
   .header-inner {

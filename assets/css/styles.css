@@ -321,6 +321,207 @@ body.is-loading {
   flex: none;
 }
 
+/* ---------- Header navigation ---------- */
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.header-menu {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.header-menu > li {
+  flex: none;
+}
+
+.header-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.header-link:hover {
+  background: var(--green-050);
+  color: var(--green-800);
+}
+
+.header-link:focus-visible {
+  outline: 3px solid rgba(17, 104, 67, 0.35);
+  outline-offset: 2px;
+}
+
+.header-link[aria-current="page"] {
+  background: rgba(238, 246, 241, 0.8);
+  color: var(--green-800);
+}
+
+.header-dropdown {
+  position: relative;
+}
+
+.header-drop-btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  transition: transform 0.18s ease;
+}
+
+.header-drop-btn[aria-expanded="true"] {
+  background: var(--green-050);
+  color: var(--green-800);
+}
+
+.header-drop-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.header-drop-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  z-index: 60;
+  min-width: 238px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 22px 46px -20px rgba(10, 63, 42, 0.42);
+  transform: translateX(-50%);
+  animation: header-drop-in 0.16s ease-out;
+}
+
+@keyframes header-drop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.header-drop-menu[hidden] {
+  display: none;
+}
+
+.header-drop-link {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  color: var(--green-800);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.header-drop-link:hover {
+  background: var(--green-050);
+  color: var(--green-700);
+}
+
+.header-drop-link:focus-visible {
+  outline: 3px solid rgba(17, 104, 67, 0.35);
+  outline-offset: 1px;
+}
+
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  flex: none;
+  border: 1px solid rgba(17, 104, 67, 0.16);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--green-800);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.nav-toggle:hover {
+  background: var(--green-050);
+  border-color: rgba(17, 104, 67, 0.28);
+}
+
+.nav-toggle:focus-visible {
+  outline: 3px solid rgba(17, 104, 67, 0.35);
+  outline-offset: 2px;
+}
+
+.nav-toggle-bars {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 18px;
+  height: 14px;
+}
+
+.nav-toggle-bars span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
 /* ---------- Buttons ---------- */
 
 .btn {
@@ -1952,9 +2153,100 @@ body.is-loading {
   }
 }
 
+@media (max-width: 840px) {
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .header-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: block;
+    max-height: calc(100vh - 76px);
+    max-height: calc(100dvh - 76px);
+    overflow-y: auto;
+    padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+    box-shadow: 0 26px 42px -26px rgba(10, 63, 42, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease;
+  }
+
+  .site-header.is-nav-open .header-nav {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .header-menu {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    width: min(1180px, 100%);
+    margin-inline: auto;
+  }
+
+  .header-menu > li {
+    width: 100%;
+  }
+
+  .header-link {
+    width: 100%;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    text-align: left;
+  }
+
+  .header-dropdown {
+    position: static;
+  }
+
+  .header-drop-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .header-drop-menu {
+    position: static;
+    min-width: 0;
+    width: auto;
+    margin: 2px 0 4px 12px;
+    padding: 2px 0 2px 8px;
+    border: 0;
+    border-left: 2px solid rgba(17, 104, 67, 0.14);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    animation: none;
+  }
+
+  .header-drop-link {
+    min-height: 42px;
+    padding: 8px 12px;
+    white-space: normal;
+  }
+}
+
 @media (max-width: 720px) {
   .shell {
     width: min(1180px, 100% - 32px);
+  }
+
+  .header-nav {
+    max-height: calc(100vh - 68px);
+    max-height: calc(100dvh - 68px);
   }
 
   .header-inner {
@@ -2372,6 +2664,11 @@ body.is-loading {
 
   .header-inner {
     min-height: 64px;
+  }
+
+  .header-nav {
+    max-height: calc(100vh - 64px);
+    max-height: calc(100dvh - 64px);
   }
 
   .brand-logo {

@@ -3,7 +3,7 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v30';
+  const APP_VERSION = 'tcgc-gwa-v31';
   const MAX_UNITS = 30;
   const MAX_SEMESTER_UNITS = 100;
   const MAX_SEMESTERS = 20;
@@ -63,6 +63,12 @@
   const updateBanner = document.getElementById('updateBanner');
   const updateReloadBtn = document.getElementById('updateReloadBtn');
   const updateDismissBtn = document.getElementById('updateDismissBtn');
+  const siteHeader = document.querySelector('.site-header');
+  const navToggle = document.getElementById('navToggle');
+  const headerNav = document.getElementById('headerNav');
+  const headerCalcBtn = document.getElementById('headerCalcBtn');
+  const headerCalcMenu = document.getElementById('headerCalcMenu');
+  const headerDropdown = headerCalcBtn ? headerCalcBtn.closest('.header-dropdown') : null;
   const footerCalcBtn = document.getElementById('footerCalcBtn');
   const footerCalcMenu = document.getElementById('footerCalcMenu');
   const footerDropdown = footerCalcBtn ? footerCalcBtn.closest('.footer-dropdown') : null;
@@ -788,8 +794,8 @@
     updateCalcBtnLabel();
   }
 
-  function handleModeChange() {
-    mode = calcMode && calcMode.value === 'cumulative' ? 'cumulative' : 'semestral';
+  function setMode(nextMode) {
+    mode = nextMode === 'cumulative' ? 'cumulative' : 'semestral';
     hasCalculated = false;
     isDirty = false;
     calcBtn.classList.remove('is-dirty');
@@ -808,6 +814,10 @@
         panelStatus.textContent = 'Press Calculate GWA to compute your weighted average.';
       }
     }
+  }
+
+  function handleModeChange() {
+    setMode(calcMode ? calcMode.value : mode);
   }
 
   function markDirty() {
@@ -1209,57 +1219,204 @@
   if (calcMode) calcMode.addEventListener('change', handleModeChange);
 
   /* ---------------------------------------------------------
-     Footer navigation dropdown
+     Header & footer calculator dropdowns + header mobile nav
      --------------------------------------------------------- */
 
-  function openFooterDropdown() {
-    if (!footerCalcBtn || !footerCalcMenu) return;
-    footerCalcMenu.hidden = false;
-    footerCalcBtn.setAttribute('aria-expanded', 'true');
+  const MOBILE_NAV_QUERY = '(max-width: 840px)';
+  let headerDropdownApi = null;
+
+  function prefersReducedMotion() {
+    return (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
   }
 
-  function closeFooterDropdown() {
-    if (!footerCalcBtn || !footerCalcMenu) return;
-    footerCalcMenu.hidden = true;
-    footerCalcBtn.setAttribute('aria-expanded', 'false');
+  function scrollToCalculator() {
+    if (!calcCard) return;
+    calcCard.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start'
+    });
+    calcCard.focus({ preventScroll: true });
   }
 
-  if (footerCalcBtn && footerCalcMenu) {
-    footerCalcBtn.addEventListener('click', (event) => {
-      event.stopPropagation();
-      if (footerCalcMenu.hidden) openFooterDropdown();
-      else closeFooterDropdown();
-    });
-
-    footerCalcBtn.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowDown') return;
-      event.preventDefault();
-      openFooterDropdown();
-      const firstLink = footerCalcMenu.querySelector('a');
-      if (firstLink) firstLink.focus();
-    });
-
-    footerCalcMenu.addEventListener('click', (event) => {
-      const link = event.target.closest('a[data-calc-mode]');
-      if (!link) return;
-      closeFooterDropdown();
-      const targetMode = link.dataset.calcMode === 'cumulative' ? 'cumulative' : 'semestral';
-      if (calcMode && calcMode.value !== targetMode) {
+  function selectModeFromLink(link) {
+    if (!link) return;
+    const targetMode = link.dataset.calcMode === 'cumulative' ? 'cumulative' : 'semestral';
+    if (calcMode) {
+      if (calcMode.value !== targetMode) {
         calcMode.value = targetMode;
         calcMode.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    } else if (mode !== targetMode) {
+      setMode(targetMode);
+    }
+    scrollToCalculator();
+  }
+
+  function setupCalcDropdown(button, menu, container, onBeforeSelect) {
+    if (!button || !menu || !container) return null;
+
+    function open() {
+      menu.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+    }
+
+    function close() {
+      menu.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+    }
+
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (menu.hidden) open();
+      else close();
+    });
+
+    button.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      open();
+      const links = [...menu.querySelectorAll('a')];
+      const target = event.key === 'ArrowUp' ? links[links.length - 1] : links[0];
+      if (target) target.focus();
+    });
+
+    menu.addEventListener('keydown', (event) => {
+      const links = [...menu.querySelectorAll('a')];
+      if (!links.length) return;
+      const current = links.indexOf(document.activeElement);
+      let nextIndex = -1;
+      if (event.key === 'ArrowDown') nextIndex = (current + 1) % links.length;
+      else if (event.key === 'ArrowUp') nextIndex = (current - 1 + links.length) % links.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = links.length - 1;
+      if (nextIndex === -1) return;
+      event.preventDefault();
+      links[nextIndex].focus();
+    });
+
+    menu.addEventListener('click', (event) => {
+      const link = event.target.closest('a[data-calc-mode]');
+      if (!link) return;
+      event.preventDefault();
+      close();
+      if (typeof onBeforeSelect === 'function') onBeforeSelect();
+      selectModeFromLink(link);
+    });
+
+    container.addEventListener('focusout', (event) => {
+      if (menu.hidden) return;
+      if (event.relatedTarget && container.contains(event.relatedTarget)) return;
+      if (!event.relatedTarget) return;
+      close();
+    });
+
+    document.addEventListener('click', (event) => {
+      if (container.contains(event.target)) return;
+      close();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || menu.hidden) return;
+      event.preventDefault();
+      close();
+      button.focus();
+    });
+
+    return { open, close };
+  }
+
+  function isMobileNavOpen() {
+    return !!(siteHeader && siteHeader.classList.contains('is-nav-open'));
+  }
+
+  function closeMobileNav(returnFocus = false) {
+    if (!siteHeader || !navToggle) return;
+    if (isMobileNavOpen()) {
+      siteHeader.classList.remove('is-nav-open');
+      navToggle.setAttribute('aria-expanded', 'false');
+      navToggle.setAttribute('aria-label', 'Open navigation menu');
+      if (headerDropdownApi) headerDropdownApi.close();
+    }
+    if (returnFocus) navToggle.focus();
+  }
+
+  function openMobileNav() {
+    if (!siteHeader || !navToggle || !headerNav) return;
+    siteHeader.classList.add('is-nav-open');
+    navToggle.setAttribute('aria-expanded', 'true');
+    navToggle.setAttribute('aria-label', 'Close navigation menu');
+    const firstLink = headerNav.querySelector('a');
+    if (firstLink) firstLink.focus();
+  }
+
+  headerDropdownApi = setupCalcDropdown(headerCalcBtn, headerCalcMenu, headerDropdown, () => {
+    closeMobileNav();
+  });
+  setupCalcDropdown(footerCalcBtn, footerCalcMenu, footerDropdown);
+
+  if (navToggle && siteHeader && headerNav) {
+    navToggle.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (isMobileNavOpen()) closeMobileNav();
+      else openMobileNav();
+    });
+
+    headerNav.addEventListener('click', (event) => {
+      const link = event.target.closest('a');
+      if (!link || link.matches('a[data-calc-mode]')) return;
+      if (isMobileNavOpen()) closeMobileNav(true);
+    });
+
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href="#top"]');
+      if (!link) return;
+      event.preventDefault();
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth'
+      });
+      if (window.location.hash !== '#top') {
+        try {
+          window.history.pushState(null, '', '#top');
+        } catch (error) {
+          /* Ignore history restrictions in embedded contexts. */
+        }
       }
     });
 
     document.addEventListener('click', (event) => {
-      if (footerDropdown && footerDropdown.contains(event.target)) return;
-      closeFooterDropdown();
+      if (!isMobileNavOpen()) return;
+      if (headerNav.contains(event.target)) return;
+      if (navToggle.contains(event.target)) return;
+      closeMobileNav();
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || footerCalcMenu.hidden) return;
-      closeFooterDropdown();
-      footerCalcBtn.focus();
+      if (event.key !== 'Escape' || !isMobileNavOpen() || event.defaultPrevented) return;
+      closeMobileNav(true);
     });
+
+    const mobileNavMedia =
+      typeof window.matchMedia === 'function' ? window.matchMedia(MOBILE_NAV_QUERY) : null;
+    if (mobileNavMedia) {
+      const handleNavViewportChange = (event) => {
+        if (event.matches) {
+          if (headerDropdownApi) headerDropdownApi.close();
+          return;
+        }
+        if (isMobileNavOpen()) closeMobileNav();
+        if (headerDropdownApi) headerDropdownApi.close();
+      };
+      if (typeof mobileNavMedia.addEventListener === 'function') {
+        mobileNavMedia.addEventListener('change', handleNavViewportChange);
+      } else if (typeof mobileNavMedia.addListener === 'function') {
+        mobileNavMedia.addListener(handleNavViewportChange);
+      }
+    }
   }
 
   /* ---------------------------------------------------------

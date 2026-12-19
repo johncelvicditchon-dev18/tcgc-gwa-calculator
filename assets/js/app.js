@@ -3,7 +3,7 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v20';
+  const APP_VERSION = 'tcgc-gwa-v21';
   const MAX_UNITS = 30;
   const GRADE_MIN = 1;
   const GRADE_MAX = 5;
@@ -15,7 +15,6 @@
   const gwaValue = document.getElementById('gwaValue');
   const gwaRounded = document.getElementById('gwaRounded');
   const gwaDetail = document.getElementById('gwaDetail');
-  const statusBadge = document.getElementById('statusBadge');
   const scaleMarker = document.getElementById('scaleMarker');
   const computationEmpty = document.getElementById('computationEmpty');
   const tableWrap = document.getElementById('tableWrap');
@@ -25,7 +24,6 @@
   const toastEl = document.getElementById('toast');
   const mrGwa = document.getElementById('mrGwa');
   const mrUnits = document.getElementById('mrUnits');
-  const mrBadge = document.getElementById('mrBadge');
 
   const addBtn = document.getElementById('addBtn');
   const clearBtn = document.getElementById('clearBtn');
@@ -367,18 +365,6 @@
     return { units, points, graded, pending, invalid, gwa };
   }
 
-  function standingFor(gwa) {
-    if (gwa === null) return { label: 'Awaiting grades', tone: 'neutral' };
-    if (gwa > 3) return { label: 'Failed', tone: 'danger' };
-    return { label: 'Passed', tone: 'success' };
-  }
-
-  function shortStanding(gwa) {
-    if (gwa === null) return 'No grades';
-    if (gwa > 3) return 'Failed';
-    return 'Passed';
-  }
-
   function updateSummary() {
     const stats = computeStats();
     const hasGwa = stats.gwa !== null;
@@ -411,11 +397,6 @@
     // Two-decimal label below the computed GWA
     gwaRounded.textContent = `Two decimal places: ${hasGwa ? formatGwaTable(stats.gwa) : '0.00'}`;
 
-    // Standing badge
-    const standing = standingFor(rounded);
-    statusBadge.textContent = standing.label;
-    statusBadge.dataset.tone = standing.tone;
-
     // Scale marker
     if (hasGwa) {
       const ratio = Math.min(Math.max((rounded - GRADE_MIN) / (GRADE_MAX - GRADE_MIN), 0), 1);
@@ -429,8 +410,6 @@
     // Mobile sticky result bar
     mrGwa.textContent = hasGwa ? rounded.toFixed(3) : '0.00';
     mrUnits.textContent = hasGwa ? `${formatUnits(stats.units)} units` : '0 units';
-    mrBadge.textContent = shortStanding(rounded);
-    mrBadge.dataset.tone = standing.tone;
 
     // Notices
     if (stats.invalid > 0) {

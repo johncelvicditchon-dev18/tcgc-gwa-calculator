@@ -3,7 +3,7 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v29';
+  const APP_VERSION = 'tcgc-gwa-v30';
   const MAX_UNITS = 30;
   const MAX_SEMESTER_UNITS = 100;
   const MAX_SEMESTERS = 20;
@@ -19,6 +19,7 @@
   const gwaDetail = document.getElementById('gwaDetail');
   const scaleMarker = document.getElementById('scaleMarker');
   const computationEmpty = document.getElementById('computationEmpty');
+  const computationCard = document.getElementById('computation');
   const tableWrap = document.getElementById('tableWrap');
   const calcTableBody = document.getElementById('calcTableBody');
   const calcTableFoot = document.getElementById('calcTableFoot');
@@ -62,6 +63,9 @@
   const updateBanner = document.getElementById('updateBanner');
   const updateReloadBtn = document.getElementById('updateReloadBtn');
   const updateDismissBtn = document.getElementById('updateDismissBtn');
+  const footerCalcBtn = document.getElementById('footerCalcBtn');
+  const footerCalcMenu = document.getElementById('footerCalcMenu');
+  const footerDropdown = footerCalcBtn ? footerCalcBtn.closest('.footer-dropdown') : null;
 
   let rows = [];
   let semesters = [];
@@ -847,6 +851,17 @@
     return fallback ? { semester: fallback, field: 'gwa' } : null;
   }
 
+  function revealComputation() {
+    if (!computationCard) return;
+    const prefersReduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    computationCard.scrollIntoView({
+      behavior: prefersReduced ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  }
+
   function focusSemesterTarget(target) {
     if (!target || !target.semester) return;
     const rowEl = rowsEl.querySelector(`.row[data-id="${target.semester.id}"]`);
@@ -910,6 +925,7 @@
 
     hasCalculated = true;
     renderComputation(stats);
+    revealComputation();
     const label = modeResultLabel();
     const display = formatGwa(stats.gwa);
     if (stats.invalid === 0) {
@@ -1191,6 +1207,60 @@
   calcBtn.addEventListener('click', calculate);
 
   if (calcMode) calcMode.addEventListener('change', handleModeChange);
+
+  /* ---------------------------------------------------------
+     Footer navigation dropdown
+     --------------------------------------------------------- */
+
+  function openFooterDropdown() {
+    if (!footerCalcBtn || !footerCalcMenu) return;
+    footerCalcMenu.hidden = false;
+    footerCalcBtn.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeFooterDropdown() {
+    if (!footerCalcBtn || !footerCalcMenu) return;
+    footerCalcMenu.hidden = true;
+    footerCalcBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  if (footerCalcBtn && footerCalcMenu) {
+    footerCalcBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (footerCalcMenu.hidden) openFooterDropdown();
+      else closeFooterDropdown();
+    });
+
+    footerCalcBtn.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      openFooterDropdown();
+      const firstLink = footerCalcMenu.querySelector('a');
+      if (firstLink) firstLink.focus();
+    });
+
+    footerCalcMenu.addEventListener('click', (event) => {
+      const link = event.target.closest('a[data-calc-mode]');
+      if (!link) return;
+      closeFooterDropdown();
+      const targetMode = link.dataset.calcMode === 'cumulative' ? 'cumulative' : 'semestral';
+      if (calcMode && calcMode.value !== targetMode) {
+        calcMode.value = targetMode;
+        calcMode.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (footerDropdown && footerDropdown.contains(event.target)) return;
+      closeFooterDropdown();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || footerCalcMenu.hidden) return;
+      closeFooterDropdown();
+      footerCalcBtn.focus();
+    });
+  }
 
   /* ---------------------------------------------------------
      Custom confirmation dialog (replaces browser confirm popups)

@@ -556,10 +556,23 @@ body.is-loading {
   align-items: start;
 }
 
+.main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+
 .side {
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+#calculator,
+#computation,
+#guide {
+  scroll-margin-top: 96px;
 }
 
 /* ---------- Cards ---------- */
@@ -927,13 +940,6 @@ body.is-loading {
   z-index: 1;
 }
 
-.summary-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .summary-label {
   font-size: 11px;
   font-weight: 800;
@@ -1056,40 +1062,59 @@ body.is-loading {
   transform: translateX(-2px);
 }
 
-/* Computation table */
+/* Computation card */
+
+.computation-card {
+  padding: 22px 24px 24px;
+}
+
+.computation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.computation-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--green-900);
+}
 
 .computation {
-  margin-top: 18px;
+  margin-top: 0;
 }
 
 .computation-empty {
   margin: 0;
-  padding: 15px;
-  border: 1px dashed rgba(255, 255, 255, 0.22);
+  padding: 18px;
+  border: 1px dashed #cfdcd2;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  font-size: 12px;
+  background: var(--green-050);
+  font-size: 12.5px;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.68);
+  color: var(--muted);
 }
 
 .table-wrap {
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow-x: auto;
+  border: 1px solid var(--line);
   border-radius: 13px;
-  background: rgba(2, 20, 12, 0.24);
+  background: #fff;
   transition: opacity 0.2s ease;
 }
 
 .table-wrap.is-stale {
-  opacity: 0.5;
+  opacity: 0.55;
 }
 
 .calc-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
 }
 
 .calc-table th,
@@ -1100,17 +1125,18 @@ body.is-loading {
 }
 
 .calc-table thead th {
-  background: rgba(2, 20, 12, 0.35);
+  border-bottom: 1px solid var(--line);
+  background: var(--green-050);
   font-size: 9px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.62);
+  color: var(--green-700);
   white-space: nowrap;
 }
 
 .calc-table tbody td {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--line-soft);
 }
 
 .calc-table tbody tr:first-child td {
@@ -1129,30 +1155,30 @@ body.is-loading {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: rgba(255, 255, 255, 0.84);
+  color: var(--ink-soft);
 }
 
 .calc-table tbody tr.is-excluded td {
-  color: rgba(255, 255, 255, 0.5);
+  color: #9aa59d;
 }
 
 .calc-table tfoot th,
 .calc-table tfoot td {
-  border-top: 1px solid rgba(240, 203, 126, 0.28);
-  background: rgba(255, 255, 255, 0.07);
+  border-top: 1px solid var(--line);
+  background: var(--green-050);
   font-weight: 800;
-  color: #fff;
+  color: var(--green-900);
 }
 
 .calc-table tfoot th {
   font-size: 9.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.74);
+  color: var(--green-700);
 }
 
 .gwa-label {
-  margin-top: 22px;
+  margin-top: 0;
   font-size: 10px;
 }
 
@@ -1392,6 +1418,78 @@ body.is-loading {
   font-size: 13.5px;
 }
 
+/* ---------- Guide ---------- */
+
+.guide {
+  margin-top: 40px;
+}
+
+.guide-head {
+  max-width: 680px;
+  margin-bottom: 18px;
+}
+
+.guide-head h2 {
+  margin-top: 12px;
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--green-900);
+}
+
+.guide-head p:not(.eyebrow) {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.guide-card {
+  padding: 22px 24px;
+}
+
+.guide-card h3 {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--green-900);
+}
+
+.guide-card ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding-left: 20px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.guide-card li::marker {
+  font-weight: 700;
+  color: var(--green-600);
+}
+
+.guide-formula {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid rgba(17, 104, 67, 0.1);
+  border-radius: 10px;
+  background: var(--green-050);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--green-800);
+}
+
 /* ---------- Footer ---------- */
 
 .site-footer {
@@ -1429,6 +1527,105 @@ body.is-loading {
   flex-wrap: wrap;
   gap: 22px 40px;
   padding: 30px 0 32px;
+}
+
+.footer-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 1 1 100%;
+  gap: 4px 8px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.footer-nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.footer-nav-link:focus-visible {
+  outline: 3px solid rgba(240, 203, 126, 0.55);
+  outline-offset: 2px;
+}
+
+.footer-dropdown {
+  position: relative;
+}
+
+.footer-drop-btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  transition: transform 0.18s ease;
+}
+
+.footer-drop-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.footer-drop-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  z-index: 60;
+  min-width: 232px;
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 22px 46px -18px rgba(0, 0, 0, 0.55);
+}
+
+.footer-drop-menu[hidden] {
+  display: none;
+}
+
+.footer-drop-link {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  color: var(--green-800);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.footer-drop-link:hover {
+  background: var(--green-050);
+  color: var(--green-700);
+}
+
+.footer-drop-link:focus-visible {
+  outline: 3px solid rgba(17, 104, 67, 0.35);
+  outline-offset: 1px;
 }
 
 .footer-statement {
@@ -1824,6 +2021,16 @@ body.is-loading {
     gap: 22px;
   }
 
+  .main-col {
+    gap: 22px;
+  }
+
+  #calculator,
+  #computation,
+  #guide {
+    scroll-margin-top: 86px;
+  }
+
   .card-head {
     padding: 18px 16px 12px;
     flex-wrap: wrap;
@@ -1996,6 +2203,23 @@ body.is-loading {
     padding: 20px;
   }
 
+  .computation-card {
+    padding: 18px 16px 20px;
+  }
+
+  .guide {
+    margin-top: 30px;
+  }
+
+  .guide-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .guide-card {
+    padding: 18px 16px;
+  }
+
   /* Keep the sticky result bar's clearance inside the footer so no blank
      strip appears below it at the bottom of the page. */
   body {
@@ -2004,6 +2228,11 @@ body.is-loading {
 
   .site-footer {
     padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .footer-nav {
+    padding-bottom: 14px;
+    gap: 2px 4px;
   }
 
   .footer-inner {
@@ -2226,6 +2455,18 @@ body.is-loading {
 
   .summary-card {
     padding: 18px 16px;
+  }
+
+  .computation-card {
+    padding: 16px 14px 18px;
+  }
+
+  .guide-card {
+    padding: 16px 14px;
+  }
+
+  .footer-nav-link {
+    padding-inline: 10px;
   }
 
   .gwa-number {

@@ -557,14 +557,6 @@ body.is-loading {
   color: var(--green-900);
 }
 
-.page-lede {
-  margin-top: 10px;
-  max-width: 62ch;
-  font-size: 14.5px;
-  line-height: 1.65;
-  color: var(--ink-soft);
-}
-
 .intro-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1707,11 +1699,6 @@ body.is-loading {
     font-size: clamp(1.8rem, 8vw, 2.2rem);
   }
 
-  .page-lede {
-    margin-top: 8px;
-    font-size: 13.5px;
-  }
-
   .intro-chips {
     margin-top: 14px;
     gap: 6px;
@@ -2059,10 +2046,6 @@ body.is-loading {
 
   .scale-labels {
     font-size: 9px;
-  }
-
-  .page-lede {
-    font-size: 13px;
   }
 }
 

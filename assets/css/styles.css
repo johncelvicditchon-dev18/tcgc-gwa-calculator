@@ -1681,7 +1681,17 @@ body.is-loading {
   }
 
   body {
-    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+    padding-bottom: 0;
+  }
+
+  /* Keep the sticky result bar's clearance inside the footer so no blank
+     strip appears below it at the bottom of the page. */
+  .site-footer {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .footer-inner {
+    padding-bottom: 8px;
   }
 
   .toast {

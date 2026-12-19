@@ -3,7 +3,7 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v27';
+  const APP_VERSION = 'tcgc-gwa-v28';
   const MAX_UNITS = 30;
   const MAX_SEMESTER_UNITS = 100;
   const MAX_SEMESTERS = 20;
@@ -266,16 +266,7 @@
   }
 
   function semesterPlaceholder(index) {
-    const number = index + 1;
-    const mod100 = number % 100;
-    const mod10 = number % 10;
-    let suffix = 'th';
-    if (mod100 < 11 || mod100 > 13) {
-      if (mod10 === 1) suffix = 'st';
-      else if (mod10 === 2) suffix = 'nd';
-      else if (mod10 === 3) suffix = 'rd';
-    }
-    return `${number}${suffix} Semester`;
+    return `Semester ${index + 1}`;
   }
 
   function semesterTemplate(semester, index) {

@@ -3,8 +3,9 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v25';
+  const APP_VERSION = 'tcgc-gwa-v26';
   const MAX_UNITS = 30;
+  const MAX_PREV_UNITS = 300;
   const GRADE_MIN = 1;
   const GRADE_MAX = 5;
   const MAX_ROWS = 40;
@@ -24,6 +25,18 @@
   const toastEl = document.getElementById('toast');
   const mrGwa = document.getElementById('mrGwa');
   const mrUnits = document.getElementById('mrUnits');
+
+  const calcMode = document.getElementById('calcMode');
+  const prevPanel = document.getElementById('prevPanel');
+  const prevGwaInput = document.getElementById('prevGwa');
+  const prevUnitsInput = document.getElementById('prevUnits');
+  const prevGwaMsg = document.getElementById('prevGwaMsg');
+  const prevUnitsMsg = document.getElementById('prevUnitsMsg');
+  const gwaLabel = document.getElementById('gwaLabel');
+  const resultLabel = document.getElementById('resultLabel');
+  const formulaLabel = document.getElementById('formulaLabel');
+  const formulaText = document.getElementById('formulaText');
+  const mrLabel = document.getElementById('mrLabel');
 
   const addBtn = document.getElementById('addBtn');
   const clearBtn = document.getElementById('clearBtn');
@@ -47,6 +60,12 @@
   let toastTimer = null;
   let hasCalculated = false;
   let isDirty = false;
+  let mode = 'semestral';
+  const previous = {
+    gwa: '',
+    units: '',
+    touched: { gwa: false, units: false }
+  };
 
   /* ---------------------------------------------------------
      Model helpers
@@ -100,6 +119,30 @@
       return { ok: false, empty: false, message: 'Use 0.10 steps' };
     }
     return { ok: true, value: Math.round(value * 10) / 10 };
+  }
+
+  function validatePrevGwa(raw) {
+    const text = String(raw ?? '').trim();
+    if (!text) return { ok: false, empty: true, message: 'Required' };
+    const value = toNumber(text);
+    if (Number.isNaN(value) || value < GRADE_MIN || value > GRADE_MAX) {
+      return { ok: false, empty: false, message: 'Use 1.00 – 5.00' };
+    }
+    const thousandths = value * 1000;
+    if (Math.abs(thousandths - Math.round(thousandths)) > 1e-9) {
+      return { ok: false, empty: false, message: 'Up to 3 decimals' };
+    }
+    return { ok: true, value: Math.round(value * 1000) / 1000 };
+  }
+
+  function validatePrevUnits(raw) {
+    const text = String(raw ?? '').trim();
+    if (!text) return { ok: false, empty: true, message: 'Required' };
+    const value = toNumber(text);
+    if (Number.isNaN(value)) return { ok: false, empty: false, message: 'Numbers only' };
+    if (value <= 0) return { ok: false, empty: false, message: 'Must be above 0' };
+    if (value > MAX_PREV_UNITS) return { ok: false, empty: false, message: `Max ${MAX_PREV_UNITS}` };
+    return { ok: true, value };
   }
 
   function formatUnits(value) {
@@ -295,18 +338,32 @@
       })
       .join('');
 
-    const gwaText = formatGwa(stats.gwa);
-    calcTableBody.innerHTML = bodyHtml;
+    const resultGwa = stats.isCumulative ? stats.cumulative : stats.gwa;
+    const gwaText = formatGwa(resultGwa);
+    const totalUnits = stats.isCumulative ? stats.totalUnits : stats.units;
+    const totalPoints = stats.isCumulative ? stats.totalPoints : stats.points;
+
+    const previousRow = stats.isCumulative
+      ? `
+          <tr class="is-previous">
+            <td title="Previous academic record">Previous record</td>
+            <td class="num">${stats.prevGwaResult.value.toFixed(2)}</td>
+            <td class="num">${formatUnits(stats.prevUnitsResult.value)}</td>
+            <td class="num">${(stats.prevGwaResult.value * stats.prevUnitsResult.value).toFixed(2)}</td>
+          </tr>`
+      : '';
+
+    calcTableBody.innerHTML = bodyHtml + previousRow;
     calcTableFoot.innerHTML = `
       <tr>
         <th scope="row">Total</th>
         <td class="num"></td>
-        <td class="num">${formatUnits(stats.units)}</td>
-        <td class="num">${stats.points.toFixed(2)}</td>
+        <td class="num">${formatUnits(totalUnits)}</td>
+        <td class="num">${totalPoints.toFixed(2)}</td>
       </tr>
       <tr>
-        <th scope="row">GWA</th>
-        <td class="num" colspan="3">${stats.points.toFixed(2)} ÷ ${formatUnits(stats.units)} = ${gwaText}</td>
+        <th scope="row">${stats.isCumulative ? 'Cumulative' : 'GWA'}</th>
+        <td class="num" colspan="3">${totalPoints.toFixed(2)} ÷ ${formatUnits(totalUnits)} = ${gwaText}</td>
       </tr>`;
 
     computationEmpty.hidden = true;
@@ -352,17 +409,58 @@
     });
 
     const gwa = units > 0 ? points / units : null;
-    return { units, points, graded, pending, invalid, gwa };
+    const isCumulative = mode === 'cumulative';
+
+    let prevGwaResult = { ok: false, empty: true };
+    let prevUnitsResult = { ok: false, empty: true };
+    let prevValid = false;
+    let totalUnits = units;
+    let totalPoints = points;
+    let cumulative = null;
+
+    if (isCumulative) {
+      prevGwaResult = validatePrevGwa(previous.gwa);
+      prevUnitsResult = validatePrevUnits(previous.units);
+      prevValid = prevGwaResult.ok && prevUnitsResult.ok;
+      if (prevValid) {
+        totalUnits = units + prevUnitsResult.value;
+        totalPoints = points + prevGwaResult.value * prevUnitsResult.value;
+        cumulative = units > 0 ? totalPoints / totalUnits : null;
+      }
+    }
+
+    return {
+      units,
+      points,
+      graded,
+      pending,
+      invalid,
+      gwa,
+      isCumulative,
+      prevGwaResult,
+      prevUnitsResult,
+      prevValid,
+      totalUnits,
+      totalPoints,
+      cumulative
+    };
   }
 
   function updateSummary() {
     const stats = computeStats();
-    const hasGwa = stats.gwa !== null;
-    const rounded = hasGwa ? roundGwa(stats.gwa) : null;
+    const result = stats.isCumulative ? stats.cumulative : stats.gwa;
+    const hasGwa = result !== null;
+    const rounded = hasGwa ? roundGwa(result) : null;
 
     updateCountPill();
 
-    // GWA display
+    if (gwaLabel) gwaLabel.textContent = stats.isCumulative ? 'Cumulative computation' : 'Computation';
+    if (resultLabel) resultLabel.textContent = stats.isCumulative ? 'Cumulative GWA' : 'Computed GWA';
+    if (mrLabel) {
+      mrLabel.textContent = stats.isCumulative ? 'Cumulative GWA' : 'General weighted average';
+    }
+
+    // Result display
     if (hasGwa) {
       const display = rounded.toFixed(3);
       if (gwaValue.textContent !== display) {
@@ -373,19 +471,33 @@
         gwaValue.classList.add('is-pop');
       }
       gwaValue.classList.remove('is-placeholder');
-      gwaDetail.textContent =
-        stats.graded === rows.length
-          ? `Weighted across ${stats.graded} subject${stats.graded === 1 ? '' : 's'} and ${formatUnits(stats.units)} total units.`
-          : `Weighted across ${stats.graded} of ${rows.length} subjects and ${formatUnits(stats.units)} total units.`;
+      if (stats.isCumulative) {
+        gwaDetail.textContent = `Previous ${formatUnits(stats.prevUnitsResult.value)} units at ${stats.prevGwaResult.value.toFixed(2)} combined with ${formatUnits(stats.units)} term units.`;
+      } else {
+        gwaDetail.textContent =
+          stats.graded === rows.length
+            ? `Weighted across ${stats.graded} subject${stats.graded === 1 ? '' : 's'} and ${formatUnits(stats.units)} total units.`
+            : `Weighted across ${stats.graded} of ${rows.length} subjects and ${formatUnits(stats.units)} total units.`;
+      }
     } else {
       gwaValue.textContent = '0.00';
       gwaValue.classList.add('is-placeholder');
       gwaValue.classList.remove('is-pop');
-      gwaDetail.textContent = 'Add a grade to see your weighted average.';
+      if (stats.isCumulative) {
+        if (!stats.prevValid && stats.units === 0) {
+          gwaDetail.textContent = 'Add this term’s grades, plus your previous GWA and completed units.';
+        } else if (!stats.prevValid) {
+          gwaDetail.textContent = 'Enter your previous GWA and completed units to compute your Cumulative GWA.';
+        } else {
+          gwaDetail.textContent = 'Add grades for this term to compute your Cumulative GWA.';
+        }
+      } else {
+        gwaDetail.textContent = 'Add a grade to see your weighted average.';
+      }
     }
 
     // Two-decimal label below the computed GWA
-    gwaRounded.textContent = `Two decimal places: ${hasGwa ? formatGwaTable(stats.gwa) : '0.00'}`;
+    gwaRounded.textContent = `Two decimal places: ${hasGwa ? formatGwaTable(result) : '0.00'}`;
 
     // Scale marker
     if (hasGwa) {
@@ -399,7 +511,12 @@
     // Stats
     // Mobile sticky result bar
     mrGwa.textContent = hasGwa ? rounded.toFixed(3) : '0.00';
-    mrUnits.textContent = hasGwa ? `${formatUnits(stats.units)} units` : '0 units';
+    if (hasGwa) {
+      const displayUnits = stats.isCumulative ? stats.totalUnits : stats.units;
+      mrUnits.textContent = `${formatUnits(displayUnits)} units`;
+    } else {
+      mrUnits.textContent = '0 units';
+    }
 
     // Notices
     if (stats.invalid > 0) {
@@ -418,56 +535,170 @@
     return stats;
   }
 
+  function modeResultLabel() {
+    return mode === 'cumulative' ? 'Cumulative GWA' : 'GWA';
+  }
+
+  function calcIdleLabel() {
+    return mode === 'cumulative' ? 'Solve Cumulative' : 'Calculate GWA';
+  }
+
+  function calcDirtyLabel() {
+    return mode === 'cumulative' ? 'Update result' : 'Update GWA';
+  }
+
+  function updateCalcBtnLabel() {
+    if (calcBtnLabel) calcBtnLabel.textContent = isDirty ? calcDirtyLabel() : calcIdleLabel();
+  }
+
+  function updatePrevUI() {
+    const gwaResult = validatePrevGwa(previous.gwa);
+    const unitsResult = validatePrevUnits(previous.units);
+    if (!prevGwaInput || !prevUnitsInput) return { gwaResult, unitsResult };
+
+    const gwaRaw = previous.gwa.trim();
+    const unitsRaw = previous.units.trim();
+    const showGwaError = !gwaResult.ok && (previous.touched.gwa || gwaRaw !== '' || unitsRaw !== '');
+    const showUnitsError = !unitsResult.ok && (previous.touched.units || unitsRaw !== '' || gwaRaw !== '');
+
+    prevGwaInput.classList.toggle('is-invalid', showGwaError);
+    prevGwaInput.setAttribute('aria-invalid', showGwaError ? 'true' : 'false');
+    if (prevGwaMsg) prevGwaMsg.textContent = showGwaError ? gwaResult.message : '';
+
+    prevUnitsInput.classList.toggle('is-invalid', showUnitsError);
+    prevUnitsInput.setAttribute('aria-invalid', showUnitsError ? 'true' : 'false');
+    if (prevUnitsMsg) prevUnitsMsg.textContent = showUnitsError ? unitsResult.message : '';
+
+    return { gwaResult, unitsResult };
+  }
+
+  function applyModeUI() {
+    const isCumulative = mode === 'cumulative';
+    if (prevPanel) prevPanel.hidden = !isCumulative;
+    if (gwaLabel) gwaLabel.textContent = isCumulative ? 'Cumulative computation' : 'Computation';
+    if (resultLabel) resultLabel.textContent = isCumulative ? 'Cumulative GWA' : 'Computed GWA';
+    if (mrLabel) mrLabel.textContent = isCumulative ? 'Cumulative GWA' : 'General weighted average';
+    if (formulaLabel) formulaLabel.textContent = isCumulative ? 'Cumulative GWA' : 'GWA';
+    if (formulaText) {
+      formulaText.textContent = isCumulative
+        ? '= (previous GWA × previous units + Σ(grade × units)) ÷ total units'
+        : '= Σ(grade × units) ÷ Σ units';
+    }
+    updateCalcBtnLabel();
+  }
+
+  function handleModeChange() {
+    mode = calcMode && calcMode.value === 'cumulative' ? 'cumulative' : 'semestral';
+    hasCalculated = false;
+    isDirty = false;
+    calcBtn.classList.remove('is-dirty');
+    applyModeUI();
+    const stats = updateSummary();
+    clearComputation(
+      mode === 'cumulative'
+        ? 'Press Solve Cumulative to generate the computation table.'
+        : DEFAULT_EMPTY_TEXT
+    );
+    if (mode === 'cumulative' && stats.invalid === 0) {
+      panelStatus.dataset.tone = 'info';
+      panelStatus.textContent = 'Enter your previous GWA and completed units, then solve for your Cumulative GWA.';
+    }
+  }
+
   function markDirty() {
     if (!hasCalculated) {
       panelStatus.dataset.tone = 'info';
-      panelStatus.textContent = 'Press Calculate GWA to compute your weighted average.';
+      panelStatus.textContent =
+        mode === 'cumulative'
+          ? 'Press Solve Cumulative to compute your cumulative GWA.'
+          : 'Press Calculate GWA to compute your weighted average.';
       return;
     }
     if (isDirty) return;
     isDirty = true;
     if (!tableWrap.hidden) tableWrap.classList.add('is-stale');
     calcBtn.classList.add('is-dirty');
-    calcBtnLabel.textContent = 'Update GWA';
+    updateCalcBtnLabel();
     panelStatus.dataset.tone = 'info';
-    panelStatus.textContent = 'Inputs changed — press Update GWA to refresh the result.';
+    panelStatus.textContent =
+      mode === 'cumulative'
+        ? 'Inputs changed — press Update result to refresh the cumulative GWA.'
+        : 'Inputs changed — press Update GWA to refresh the result.';
   }
 
   function resetResults() {
     hasCalculated = false;
     isDirty = false;
     calcBtn.classList.remove('is-dirty');
-    calcBtnLabel.textContent = 'Calculate GWA';
-    clearComputation(DEFAULT_EMPTY_TEXT);
+    updateCalcBtnLabel();
+    clearComputation(
+      mode === 'cumulative'
+        ? 'Press Solve Cumulative to generate the computation table.'
+        : DEFAULT_EMPTY_TEXT
+    );
     updateSummary();
   }
 
   function calculate() {
+    if (mode === 'cumulative') {
+      previous.touched.gwa = true;
+      previous.touched.units = true;
+      updatePrevUI();
+    }
+
     const stats = updateSummary();
     isDirty = false;
     calcBtn.classList.remove('is-dirty');
-    calcBtnLabel.textContent = 'Calculate GWA';
+    updateCalcBtnLabel();
 
     if (stats.gwa === null) {
       hasCalculated = false;
-      clearComputation('Add units and a grade for at least one subject, then press Calculate GWA.');
+      clearComputation(
+        stats.isCumulative
+          ? 'Add units and a grade for at least one subject this term, then press Solve Cumulative.'
+          : 'Add units and a grade for at least one subject, then press Calculate GWA.'
+      );
       if (stats.invalid === 0) {
         panelStatus.dataset.tone = 'info';
-        panelStatus.textContent = 'Add units and a grade for at least one subject, then calculate.';
+        panelStatus.textContent = stats.isCumulative
+          ? 'Add this term’s subjects, then solve for your Cumulative GWA.'
+          : 'Add units and a grade for at least one subject, then calculate.';
       }
-      toast('Add units and grades to calculate your GWA.');
+      toast(
+        stats.isCumulative
+          ? 'Add units and grades for this term to calculate Cumulative GWA.'
+          : 'Add units and grades to calculate your GWA.'
+      );
+      return;
+    }
+
+    if (stats.isCumulative && !stats.prevValid) {
+      hasCalculated = false;
+      clearComputation('Enter your previous GWA and completed units, then press Solve Cumulative.');
+      const hasInvalidPrevious =
+        (!stats.prevGwaResult.ok && !stats.prevGwaResult.empty) ||
+        (!stats.prevUnitsResult.ok && !stats.prevUnitsResult.empty);
+      panelStatus.dataset.tone = hasInvalidPrevious ? 'error' : 'info';
+      panelStatus.textContent = hasInvalidPrevious
+        ? 'Fix the highlighted previous record fields to compute Cumulative GWA.'
+        : 'Enter your previous GWA and completed units to compute Cumulative GWA.';
+      toast(panelStatus.textContent);
+      if (!stats.prevGwaResult.ok && prevGwaInput) prevGwaInput.focus();
+      else if (prevUnitsInput) prevUnitsInput.focus();
       return;
     }
 
     hasCalculated = true;
     renderComputation(stats);
-    const gwa = formatGwa(stats.gwa);
+    const result = stats.isCumulative ? stats.cumulative : stats.gwa;
+    const label = modeResultLabel();
+    const display = formatGwa(result);
     if (stats.invalid === 0) {
       panelStatus.dataset.tone = 'info';
-      panelStatus.textContent = `GWA calculated: ${gwa}.`;
-      toast(`GWA calculated: ${gwa}.`);
+      panelStatus.textContent = `${label} calculated: ${display}.`;
+      toast(`${label} calculated: ${display}.`);
     } else {
-      toast(`GWA calculated: ${gwa} (${stats.invalid} excluded).`);
+      toast(`${label} calculated: ${display} (${stats.invalid} excluded).`);
     }
   }
 
@@ -522,20 +753,34 @@
     );
   }
 
+  function hasPreviousContent() {
+    return previous.gwa.trim() !== '' || previous.units.trim() !== '';
+  }
+
   async function clearAll() {
-    if (hasAnyContent()) {
+    if (hasAnyContent() || (mode === 'cumulative' && hasPreviousContent())) {
       const ok = await customConfirm({
         title: 'Clear all subjects?',
-        message: 'This will remove all subjects, grades, units, and the computed result. This cannot be undone.',
+        message:
+          mode === 'cumulative'
+            ? 'This will remove all subjects, grades, units, your previous record, and the computed result. This cannot be undone.'
+            : 'This will remove all subjects, grades, units, and the computed result. This cannot be undone.',
         confirmLabel: 'Clear all',
         tone: 'danger'
       });
       if (!ok) return;
     }
     rows = [makeRow()];
+    previous.gwa = '';
+    previous.units = '';
+    previous.touched.gwa = false;
+    previous.touched.units = false;
+    if (prevGwaInput) prevGwaInput.value = '';
+    if (prevUnitsInput) prevUnitsInput.value = '';
+    updatePrevUI();
     render({ id: rows[0].id, field: 'subject' });
     resetResults();
-    toast('All subjects cleared.');
+    toast(mode === 'cumulative' ? 'All subjects and previous record cleared.' : 'All subjects cleared.');
   }
 
   /* ---------------------------------------------------------
@@ -632,6 +877,55 @@
   addBtn.addEventListener('click', () => addRow());
   clearBtn.addEventListener('click', clearAll);
   calcBtn.addEventListener('click', calculate);
+
+  if (calcMode) calcMode.addEventListener('change', handleModeChange);
+
+  if (prevGwaInput) {
+    prevGwaInput.addEventListener('input', () => {
+      previous.gwa = prevGwaInput.value;
+      updatePrevUI();
+      markDirty();
+    });
+    prevGwaInput.addEventListener('focusout', () => {
+      previous.touched.gwa = true;
+      const result = validatePrevGwa(previous.gwa);
+      if (result.ok) {
+        const normalised = result.value.toFixed(2);
+        previous.gwa = normalised;
+        prevGwaInput.value = normalised;
+      }
+      updatePrevUI();
+      markDirty();
+    });
+  }
+
+  if (prevUnitsInput) {
+    prevUnitsInput.addEventListener('input', () => {
+      previous.units = prevUnitsInput.value;
+      updatePrevUI();
+      markDirty();
+    });
+    prevUnitsInput.addEventListener('focusout', () => {
+      previous.touched.units = true;
+      const result = validatePrevUnits(previous.units);
+      if (result.ok) {
+        const normalised = formatUnits(result.value);
+        previous.units = normalised;
+        prevUnitsInput.value = normalised;
+      }
+      updatePrevUI();
+      markDirty();
+    });
+  }
+
+  [prevGwaInput, prevUnitsInput].forEach((input) => {
+    if (!input) return;
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      calculate();
+    });
+  });
 
   /* ---------------------------------------------------------
      Custom confirmation dialog (replaces browser confirm popups)
@@ -953,5 +1247,7 @@
   }
 
   rows = [makeRow()];
+  if (calcMode) calcMode.value = mode;
+  applyModeUI();
   render();
 })();

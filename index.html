@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>TCGC GWA Calculator | Tangub City Global College</title>
-  <meta name="description" content="A clean, unit-weighted General Weighted Average (GWA) calculator for Tangub City Global College students. Add subjects, units, and grades on the 1.00–5.00 scale." />
+  <title>TCGC GWA &amp; Cumulative GWA Calculator | Tangub City Global College</title>
+  <meta name="description" content="A clean, unit-weighted General Weighted Average (GWA) and Cumulative GWA calculator for Tangub City Global College students. Add subjects, units, and grades on the 1.00–5.00 scale." />
   <meta name="author" content="Tangub City Global College" />
   <meta name="robots" content="index, follow" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Tangub City Global College" />
-  <meta property="og:title" content="TCGC GWA Calculator" />
-  <meta property="og:description" content="Compute your unit-weighted General Weighted Average on the 1.00–5.00 scale, online or offline." />
+  <meta property="og:title" content="TCGC GWA &amp; Cumulative GWA Calculator" />
+  <meta property="og:description" content="Compute your semestral GWA or cumulative GWA on the 1.00–5.00 scale, online or offline." />
   <meta property="og:url" content="https://tcgc-gwa-calculator.vercel.app/" />
   <meta property="og:image" content="https://tcgc-gwa-calculator.vercel.app/assets/icons/icon-512.png" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="TCGC GWA Calculator" />
-  <meta name="twitter:description" content="Compute your unit-weighted General Weighted Average on the 1.00–5.00 scale, online or offline." />
+  <meta name="twitter:title" content="TCGC GWA &amp; Cumulative GWA Calculator" />
+  <meta name="twitter:description" content="Compute your semestral GWA or cumulative GWA on the 1.00–5.00 scale, online or offline." />
   <meta name="twitter:image" content="https://tcgc-gwa-calculator.vercel.app/assets/icons/icon-512.png" />
   <meta name="theme-color" content="#0a3f2a" />
   <meta name="color-scheme" content="light" />
@@ -87,6 +87,7 @@
       <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Academic tool · Tangub City Global College</p>
       <h1 id="pageTitle">GWA Calculator</h1>
       <ul class="intro-chips" aria-label="Calculator highlights">
+        <li>Semestral &amp; cumulative GWA</li>
         <li>Works offline</li>
       </ul>
     </section>
@@ -98,7 +99,42 @@
             <p class="card-sub">Units may include decimals such as 1.5 or 2.5. Grades use 0.10 steps (1.00 – 5.00).</p>
           </div>
           <div class="head-tools">
+            <div class="select-wrap">
+              <select class="mode-select" id="calcMode" aria-label="What do you want to calculate?">
+                <option value="semestral">Semestral GWA</option>
+                <option value="cumulative">Cumulative GWA</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </div>
             <span class="count-pill" id="countPill">0 of 1 graded</span>
+          </div>
+        </div>
+
+        <div class="prev-panel" id="prevPanel" hidden>
+          <div class="prev-head">
+            <span class="prev-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+                <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z" />
+                <path d="M9 8h6M9 11.5h4" />
+              </svg>
+            </span>
+            <div class="prev-copy">
+              <span class="prev-title">Previous academic record</span>
+              <span class="prev-sub">Enter your last cumulative GWA and total completed units. This term’s subjects are added below.</span>
+            </div>
+          </div>
+          <div class="prev-fields">
+            <div class="prev-field">
+              <label class="prev-label" for="prevGwa">Previous GWA</label>
+              <input class="input" id="prevGwa" type="text" inputmode="decimal" placeholder="1.75" autocomplete="off" spellcheck="false" maxlength="5" aria-describedby="prevGwaMsg" />
+              <span class="field-msg" id="prevGwaMsg" data-msg="prevGwa"></span>
+            </div>
+            <div class="prev-field">
+              <label class="prev-label" for="prevUnits">Completed units</label>
+              <input class="input" id="prevUnits" type="text" inputmode="decimal" placeholder="48" autocomplete="off" spellcheck="false" maxlength="6" aria-describedby="prevUnitsMsg" />
+              <span class="field-msg" id="prevUnitsMsg" data-msg="prevUnits"></span>
+            </div>
           </div>
         </div>
 
@@ -126,7 +162,7 @@
             <span id="calcBtnLabel">Calculate GWA</span>
           </button>
           <button class="btn btn-danger-link" id="clearBtn" type="button">Reset</button>
-          <p class="hint">Tip: press <kbd>Enter</kbd> in the units field to add the next subject, then press Calculate GWA.</p>
+          <p class="hint">Tip: press <kbd>Enter</kbd> in the units field to add the next subject, then press Calculate.</p>
         </div>
       </section>
 
@@ -155,7 +191,7 @@
             </div>
           </div>
 
-          <p class="summary-label gwa-label">Computed GWA</p>
+          <p class="summary-label gwa-label" id="resultLabel">Computed GWA</p>
           <div class="gwa-display">
             <span class="gwa-number" id="gwaValue">0.00</span>
             <span class="gwa-denom">/ 5.00</span>
@@ -174,7 +210,7 @@
             </div>
           </div>
 
-          <p class="formula"><span class="formula-label">GWA</span> = Σ(grade × units) ÷ Σ units</p>
+          <p class="formula"><span class="formula-label" id="formulaLabel">GWA</span> <span id="formulaText">= Σ(grade × units) ÷ Σ units</span></p>
           <p class="summary-notice" id="summaryNotice" hidden></p>
           <p class="summary-disclaimer">The academic standing of your General Weighted Average (GWA) is determined by your institute's retention policies.</p>
         </section>
@@ -220,7 +256,7 @@
 
   <div class="mobile-result" id="mobileResult" aria-hidden="true">
     <div class="mr-main">
-      <span class="mr-label">General weighted average</span>
+      <span class="mr-label" id="mrLabel">General weighted average</span>
       <span class="mr-line">
         <span class="mr-value" id="mrGwa">0.00</span>
         <span class="mr-units" id="mrUnits">0 units</span>

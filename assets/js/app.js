@@ -3,7 +3,7 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v24';
+  const APP_VERSION = 'tcgc-gwa-v25';
   const MAX_UNITS = 30;
   const GRADE_MIN = 1;
   const GRADE_MAX = 5;
@@ -27,7 +27,6 @@
 
   const addBtn = document.getElementById('addBtn');
   const clearBtn = document.getElementById('clearBtn');
-  const sampleBtn = document.getElementById('sampleBtn');
   const calcBtn = document.getElementById('calcBtn');
   const calcBtnLabel = document.getElementById('calcBtnLabel');
   const installBtn = document.getElementById('installBtn');
@@ -42,15 +41,6 @@
   const updateBanner = document.getElementById('updateBanner');
   const updateReloadBtn = document.getElementById('updateReloadBtn');
   const updateDismissBtn = document.getElementById('updateDismissBtn');
-
-  const SAMPLE_ROWS = [
-    { subject: 'Understanding the Self', units: '3', grade: '1.50' },
-    { subject: 'Mathematics in the Modern World', units: '3', grade: '1.70' },
-    { subject: 'Purposive Communication', units: '3', grade: '1.20' },
-    { subject: 'Computer Programming 1', units: '2', grade: '1.10' },
-    { subject: 'Path-Fit 1', units: '2', grade: '1.00' },
-    { subject: 'NSTP 1', units: '3', grade: '1.40' }
-  ];
 
   let rows = [];
   let idCounter = 0;
@@ -548,30 +538,6 @@
     toast('All subjects cleared.');
   }
 
-  async function loadSample() {
-    if (hasAnyContent()) {
-      const ok = await customConfirm({
-        title: 'Replace with sample subjects?',
-        message: 'Your current subjects and grades will be replaced by the sample set.',
-        confirmLabel: 'Load sample',
-        tone: 'primary'
-      });
-      if (!ok) return;
-    }
-    rows = SAMPLE_ROWS.map((item) => makeRow(item));
-    render();
-    markDirty();
-    toast('Sample subjects loaded. Press Calculate GWA.');
-  }
-
-  function focusRow(id, field) {
-    const target = rowsEl.querySelector(`.row[data-id="${id}"] [data-field="${field}"]`);
-    if (target) {
-      target.focus();
-      if (typeof target.select === 'function') target.select();
-    }
-  }
-
   /* ---------------------------------------------------------
      Events
      --------------------------------------------------------- */
@@ -665,7 +631,6 @@
 
   addBtn.addEventListener('click', () => addRow());
   clearBtn.addEventListener('click', clearAll);
-  sampleBtn.addEventListener('click', loadSample);
   calcBtn.addEventListener('click', calculate);
 
   /* ---------------------------------------------------------

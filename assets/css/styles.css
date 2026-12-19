@@ -11,10 +11,8 @@
   --green-700: #0d5236;
   --green-600: #116843;
   --green-500: #1b8457;
-  --green-100: #dff1e7;
   --green-050: #eef6f1;
   --gold: #c4923a;
-  --gold-strong: #a97a28;
   --gold-soft: #f8eed9;
   --red: #b83a32;
   --red-soft: #fdf1ef;
@@ -25,7 +23,6 @@
   --line-soft: #efede5;
   --paper: #f5f3ec;
   --surface: #ffffff;
-  --radius-lg: 22px;
   --radius: 18px;
   --radius-sm: 12px;
   --tap: 44px;
@@ -33,7 +30,6 @@
   --focus-ring: 0 0 0 4px rgba(17, 104, 67, 0.18);
   --shadow-sm: 0 1px 2px rgba(20, 30, 22, 0.05);
   --shadow-card: 0 1px 2px rgba(19, 32, 26, 0.04), 0 22px 46px -34px rgba(10, 63, 42, 0.32);
-  --shadow-lift: 0 2px 4px rgba(19, 32, 26, 0.05), 0 28px 54px -32px rgba(10, 63, 42, 0.4);
   --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
@@ -270,10 +266,6 @@ body.is-loading {
   box-shadow: 0 0 0 3px rgba(196, 146, 58, 0.18);
 }
 
-.topstrip-spacer {
-  flex: 1;
-}
-
 /* ---------- Header ---------- */
 
 .site-header {
@@ -359,10 +351,6 @@ body.is-loading {
   align-items: center;
   gap: 10px;
   flex: none;
-}
-
-.label-short {
-  display: none;
 }
 
 /* ---------- Buttons ---------- */
@@ -2077,23 +2065,6 @@ body.is-loading {
 }
 
 @media (max-width: 559px) {
-  .label-long {
-    display: none;
-  }
-
-  .label-short {
-    display: inline;
-  }
-
-  .header-actions .btn-primary {
-    width: var(--tap);
-    padding: 0;
-  }
-
-  .header-actions .btn-primary .btn-sample-label {
-    display: none;
-  }
-
   .brand-name-full {
     display: none;
   }
@@ -2161,15 +2132,6 @@ body.is-loading {
 
   .brand-sub {
     font-size: 11px;
-  }
-
-  .header-actions .btn-primary {
-    width: var(--tap);
-    padding: 0;
-  }
-
-  .header-actions .btn-primary .btn-sample-label {
-    display: none;
   }
 
   .main {

@@ -1817,9 +1817,7 @@ body.is-loading {
   }
 
   .hint {
-    order: 4;
-    flex-basis: 100%;
-    min-width: 0;
+    display: none;
   }
 
   .panel-status {

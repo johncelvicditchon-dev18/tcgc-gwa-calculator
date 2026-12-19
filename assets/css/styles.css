@@ -627,22 +627,10 @@ body.is-loading {
 }
 
 .card-head h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--green-900);
-}
-
-.card-head h2::before {
-  content: "";
-  width: 4px;
-  height: 19px;
-  flex: none;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--gold) 0%, var(--green-600) 100%);
 }
 
 .card-sub {

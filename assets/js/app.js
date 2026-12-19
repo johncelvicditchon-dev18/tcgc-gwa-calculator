@@ -3,7 +3,7 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v31';
+  const APP_VERSION = 'tcgc-gwa-v32';
   const MAX_UNITS = 30;
   const MAX_SEMESTER_UNITS = 100;
   const MAX_SEMESTERS = 20;
@@ -69,9 +69,6 @@
   const headerCalcBtn = document.getElementById('headerCalcBtn');
   const headerCalcMenu = document.getElementById('headerCalcMenu');
   const headerDropdown = headerCalcBtn ? headerCalcBtn.closest('.header-dropdown') : null;
-  const footerCalcBtn = document.getElementById('footerCalcBtn');
-  const footerCalcMenu = document.getElementById('footerCalcMenu');
-  const footerDropdown = footerCalcBtn ? footerCalcBtn.closest('.footer-dropdown') : null;
 
   let rows = [];
   let semesters = [];
@@ -1219,7 +1216,7 @@
   if (calcMode) calcMode.addEventListener('change', handleModeChange);
 
   /* ---------------------------------------------------------
-     Header & footer calculator dropdowns + header mobile nav
+     Header calculator dropdown + header mobile nav
      --------------------------------------------------------- */
 
   const MOBILE_NAV_QUERY = '(max-width: 840px)';
@@ -1355,7 +1352,6 @@
   headerDropdownApi = setupCalcDropdown(headerCalcBtn, headerCalcMenu, headerDropdown, () => {
     closeMobileNav();
   });
-  setupCalcDropdown(footerCalcBtn, footerCalcMenu, footerDropdown);
 
   if (navToggle && siteHeader && headerNav) {
     navToggle.addEventListener('click', (event) => {

@@ -365,14 +365,6 @@ body.is-loading {
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 0.16s ease,
-    color 0.16s ease;
-}
-
-.header-link:hover {
-  background: var(--green-050);
-  color: var(--green-800);
 }
 
 .header-link:focus-visible {
@@ -446,14 +438,6 @@ body.is-loading {
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  transition:
-    background-color 0.16s ease,
-    color 0.16s ease;
-}
-
-.header-drop-link:hover {
-  background: var(--green-050);
-  color: var(--green-700);
 }
 
 .header-drop-link:focus-visible {
@@ -476,14 +460,6 @@ body.is-loading {
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 0.16s ease,
-    border-color 0.16s ease;
-}
-
-.nav-toggle:hover {
-  background: var(--green-050);
-  border-color: rgba(17, 104, 67, 0.28);
 }
 
 .nav-toggle:focus-visible {
@@ -1730,105 +1706,6 @@ body.is-loading {
   padding: 30px 0 32px;
 }
 
-.footer-nav {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  flex: 1 1 100%;
-  gap: 4px 8px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.footer-nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color 0.18s ease,
-    color 0.18s ease;
-}
-
-.footer-nav-link:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-}
-
-.footer-nav-link:focus-visible {
-  outline: 3px solid rgba(240, 203, 126, 0.55);
-  outline-offset: 2px;
-}
-
-.footer-dropdown {
-  position: relative;
-}
-
-.footer-drop-btn svg {
-  width: 14px;
-  height: 14px;
-  flex: none;
-  transition: transform 0.18s ease;
-}
-
-.footer-drop-btn[aria-expanded="true"] svg {
-  transform: rotate(180deg);
-}
-
-.footer-drop-menu {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + 10px);
-  z-index: 60;
-  min-width: 232px;
-  max-width: calc(100vw - 32px);
-  padding: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 22px 46px -18px rgba(0, 0, 0, 0.55);
-}
-
-.footer-drop-menu[hidden] {
-  display: none;
-}
-
-.footer-drop-link {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 8px 11px;
-  border-radius: 10px;
-  color: var(--green-800);
-  font-size: 12.5px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color 0.16s ease,
-    color 0.16s ease;
-}
-
-.footer-drop-link:hover {
-  background: var(--green-050);
-  color: var(--green-700);
-}
-
-.footer-drop-link:focus-visible {
-  outline: 3px solid rgba(17, 104, 67, 0.35);
-  outline-offset: 1px;
-}
-
 .footer-statement {
   display: flex;
   align-items: flex-start;
@@ -2522,11 +2399,6 @@ body.is-loading {
     padding-bottom: calc(84px + env(safe-area-inset-bottom));
   }
 
-  .footer-nav {
-    padding-bottom: 14px;
-    gap: 2px 4px;
-  }
-
   .footer-inner {
     flex-direction: column;
     align-items: stretch;
@@ -2760,10 +2632,6 @@ body.is-loading {
 
   .guide-card {
     padding: 16px 14px;
-  }
-
-  .footer-nav-link {
-    padding-inline: 10px;
   }
 
   .gwa-number {

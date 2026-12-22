@@ -706,8 +706,8 @@ body.is-loading {
   font-size: 15px;
   line-height: 1.68;
   color: var(--ink-soft);
-  text-align: justify;
-  text-align-last: right;
+  text-align: left;
+
 }
 
 .intro-chips {

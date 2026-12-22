@@ -46,7 +46,7 @@ GWA CALCULATOR/
 
 1. Edit the source files.
 2. Bump the version in **both** places (they must match):
-   - `CACHE_VERSION` in `sw.js` (for example `'tcgc-gwa-v39'` → `'tcgc-gwa-v40'`)
+   - `CACHE_VERSION` in `sw.js` (for example `'tcgc-gwa-v40'` → `'tcgc-gwa-v41'`)
    - `APP_VERSION` in `assets/js/app.js`
 3. Commit and push to `main`; Vercel deploys automatically.
 4. Installed apps automatically fetch the new service worker, delete old caches, and show the **Update available** banner.

@@ -3,7 +3,7 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v47';
+  const APP_VERSION = 'tcgc-gwa-v48';
   const MAX_UNITS = 30;
   const MAX_SEMESTER_UNITS = 100;
   const MAX_SEMESTERS = 20;
@@ -678,14 +678,7 @@
         gwaValue.classList.add('is-pop');
       }
       gwaValue.classList.remove('is-placeholder');
-      if (stats.isCumulative) {
-        gwaDetail.textContent = `Weighted across ${stats.graded} semester${stats.graded === 1 ? '' : 's'} and ${formatUnits(stats.units)} total units.`;
-      } else {
-        gwaDetail.textContent =
-          stats.graded === rows.length
-            ? `Weighted across ${stats.graded} subject${stats.graded === 1 ? '' : 's'} and ${formatUnits(stats.units)} total units.`
-            : `Weighted across ${stats.graded} of ${rows.length} subjects and ${formatUnits(stats.units)} total units.`;
-      }
+      gwaDetail.textContent = 'Estimate only — verify with your registrar.';
     } else {
       gwaValue.textContent = '0.00';
       gwaValue.classList.add('is-placeholder');

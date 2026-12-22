@@ -1188,20 +1188,8 @@ body.is-loading {
 }
 
 .calc-summary-head {
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.calc-summary-title {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
+  display: block;
+  margin-bottom: 6px;
 }
 
 .summary-result {
@@ -1255,12 +1243,6 @@ body.is-loading {
     transform: scale(1);
     opacity: 1;
   }
-}
-
-.gwa-denom {
-  font-size: 15px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.58);
 }
 
 .gwa-rounded {

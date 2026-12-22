@@ -3,7 +3,7 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v45';
+  const APP_VERSION = 'tcgc-gwa-v46';
   const MAX_UNITS = 30;
   const MAX_SEMESTER_UNITS = 100;
   const MAX_SEMESTERS = 20;
@@ -46,6 +46,7 @@
   const tableColName = document.getElementById('tableColName');
   const tableColGwa = document.getElementById('tableColGwa');
   const tableColUnits = document.getElementById('tableColUnits');
+  const tableColTotal = document.getElementById('tableColTotal');
 
   const addBtn = document.getElementById('addBtn');
   const clearBtn = document.getElementById('clearBtn');
@@ -544,7 +545,7 @@
     calcTableFoot.innerHTML = `
       <tr>
         <th scope="row">Total</th>
-        <td class="num"></td>
+        <td class="num">—</td>
         <td class="num">${formatUnits(totalUnits)}</td>
         <td class="num">${totalPoints.toFixed(2)}</td>
       </tr>
@@ -661,7 +662,7 @@
     updateCountPill();
 
     if (gwaLabel) gwaLabel.textContent = stats.isCumulative ? 'Cumulative computation' : 'Computation';
-    if (resultLabel) resultLabel.textContent = stats.isCumulative ? 'Cumulative GWA' : 'Computed GWA';
+    if (resultLabel) resultLabel.textContent = stats.isCumulative ? 'YOUR CUMULATIVE GWA' : 'YOUR GWA';
     if (mrLabel) {
       mrLabel.textContent = stats.isCumulative ? 'Cumulative GWA' : 'General weighted average';
     }
@@ -780,8 +781,9 @@
     if (tableColName) tableColName.textContent = isCumulative ? 'Semester' : 'Subject';
     if (tableColGwa) tableColGwa.textContent = isCumulative ? 'GWA' : 'Grade';
     if (tableColUnits) tableColUnits.textContent = 'Units';
+    if (tableColTotal) tableColTotal.textContent = isCumulative ? 'GWA × Units' : 'Grade × Units';
     if (gwaLabel) gwaLabel.textContent = isCumulative ? 'Cumulative computation' : 'Computation';
-    if (resultLabel) resultLabel.textContent = isCumulative ? 'Cumulative GWA' : 'Computed GWA';
+    if (resultLabel) resultLabel.textContent = isCumulative ? 'YOUR CUMULATIVE GWA' : 'YOUR GWA';
     if (mrLabel) mrLabel.textContent = isCumulative ? 'Cumulative GWA' : 'General weighted average';
     if (formulaLabel) formulaLabel.textContent = isCumulative ? 'Cumulative GWA' : 'GWA';
     if (formulaText) {

@@ -152,14 +152,13 @@
 
         <section class="calc-summary" id="computation" aria-labelledby="gwaLabel" hidden>
           <div class="calc-summary-head">
-            <h2 class="calc-summary-title" id="gwaLabel">Computation</h2>
-            <p class="summary-label gwa-label" id="resultLabel">Computed GWA</p>
+            <h2 class="calc-summary-title sr-only" id="gwaLabel">Computation</h2>
+            <p class="summary-label gwa-label" id="resultLabel">YOUR GWA</p>
           </div>
 
           <div class="summary-result">
             <div class="gwa-display">
               <span class="gwa-number" id="gwaValue">0.00</span>
-              <span class="gwa-denom">/ 5.00</span>
             </div>
             <p class="gwa-rounded" id="gwaRounded">Two decimal places: 0.00</p>
             <p class="gwa-detail" id="gwaDetail">Add a grade to see your weighted average.</p>
@@ -186,7 +185,7 @@
                     <th scope="col" id="tableColName">Subject</th>
                     <th scope="col" class="num" id="tableColGwa">Grade</th>
                     <th scope="col" class="num" id="tableColUnits">Units</th>
-                    <th scope="col" class="num">Total</th>
+                    <th scope="col" class="num" id="tableColTotal">Grade × Units</th>
                   </tr>
                 </thead>
                 <tbody id="calcTableBody"></tbody>

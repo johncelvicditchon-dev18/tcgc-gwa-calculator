@@ -696,6 +696,8 @@ body.is-loading {
   line-height: 1.12;
   letter-spacing: -0.03em;
   color: var(--green-900);
+  text-align: justify;
+  text-align-last: right;
 }
 
 .page-lede {
@@ -704,6 +706,8 @@ body.is-loading {
   font-size: 15px;
   line-height: 1.68;
   color: var(--ink-soft);
+  text-align: justify;
+  text-align-last: right;
 }
 
 .intro-chips {

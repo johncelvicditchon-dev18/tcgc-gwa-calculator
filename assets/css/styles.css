@@ -230,7 +230,7 @@ body.is-loading {
 }
 
 .shell {
-  width: min(1180px, 100% - 48px);
+  width: min(1180px, 100% - 40px);
   margin-inline: auto;
 }
 
@@ -2112,7 +2112,7 @@ body.is-loading {
 
 @media (max-width: 720px) {
   .shell {
-    width: min(1180px, 100% - 32px);
+    width: min(1180px, 100% - 40px);
   }
 
   .header-nav {
@@ -2514,7 +2514,7 @@ body.is-loading {
 
 @media (max-width: 380px) {
   .shell {
-    width: calc(100% - 24px);
+    width: calc(100% - 40px);
   }
 
   .header-inner {

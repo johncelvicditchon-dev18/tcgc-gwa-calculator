@@ -696,8 +696,8 @@ body.is-loading {
   line-height: 1.12;
   letter-spacing: -0.03em;
   color: var(--green-900);
-  text-align: justify;
-  text-align-last: right;
+  text-align: left;
+
 }
 
 .page-lede {

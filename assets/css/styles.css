@@ -1379,6 +1379,11 @@ body.is-loading {
   color: rgba(255, 255, 255, 0.74);
 }
 
+/* Retention-policy note applies to the Semestral GWA computation only. */
+.calc-card.is-cumulative .summary-disclaimer {
+  display: none;
+}
+
 .computation {
   min-width: 0;
 }

@@ -3,7 +3,7 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v37';
+  const APP_VERSION = 'tcgc-gwa-v38';
   const MAX_UNITS = 30;
   const MAX_SEMESTER_UNITS = 100;
   const MAX_SEMESTERS = 20;
@@ -76,6 +76,7 @@
   let toastTimer = null;
   let hasCalculated = false;
   let isDirty = false;
+  let requiredErrorsShown = false;
   let mode = 'semestral';
 
   /* ---------------------------------------------------------
@@ -418,7 +419,7 @@
       const raw = String(row[field]).trim();
       const otherRaw = field === 'units' ? String(row.grade).trim() : '';
       const showError =
-        !result.ok && (row.touched[field] || raw !== '' || otherRaw !== '');
+        !result.ok && (result.empty ? requiredErrorsShown : row.touched[field] || raw !== '' || otherRaw !== '');
 
       input.classList.toggle('is-invalid', showError);
       input.setAttribute('aria-invalid', showError ? 'true' : 'false');
@@ -439,7 +440,7 @@
       const raw = String(semester[field]).trim();
       const otherRaw = String(field === 'gwa' ? semester.units : semester.gwa).trim();
       const showError =
-        !result.ok && (semester.touched[field] || raw !== '' || otherRaw !== '');
+        !result.ok && (result.empty ? requiredErrorsShown : semester.touched[field] || raw !== '' || otherRaw !== '');
 
       input.classList.toggle('is-invalid', showError);
       input.setAttribute('aria-invalid', showError ? 'true' : 'false');
@@ -795,6 +796,7 @@
     mode = nextMode === 'cumulative' ? 'cumulative' : 'semestral';
     hasCalculated = false;
     isDirty = false;
+    requiredErrorsShown = false;
     calcBtn.classList.remove('is-dirty');
     applyModeUI();
     render();
@@ -842,6 +844,7 @@
   function resetResults() {
     hasCalculated = false;
     isDirty = false;
+    requiredErrorsShown = false;
     calcBtn.classList.remove('is-dirty');
     updateCalcBtnLabel();
     clearComputation(computationEmptyText());
@@ -879,6 +882,7 @@
 
   function calculate() {
     const isCumulative = mode === 'cumulative';
+    requiredErrorsShown = true;
     if (isCumulative) {
       const hasNumeric = semesters.some(hasSemesterNumericContent);
       semesters.forEach((semester) => {
@@ -894,8 +898,15 @@
           target.semester.touched.units = true;
         }
       }
-      updateActiveRowUIs();
+    } else {
+      rows.forEach((row) => {
+        if (hasRowContent(row)) {
+          row.touched.grade = true;
+          row.touched.units = true;
+        }
+      });
     }
+    updateActiveRowUIs();
 
     const stats = updateSummary();
     isDirty = false;

@@ -3,7 +3,7 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v41';
+  const APP_VERSION = 'tcgc-gwa-v42';
   const MAX_UNITS = 30;
   const MAX_SEMESTER_UNITS = 100;
   const MAX_SEMESTERS = 20;
@@ -757,7 +757,7 @@
         ? 'Enter Semester, Semester GWA, and TOTAL units for each semester. Semester GWA uses 1.00 – 5.00 (up to 3 decimals).'
         : 'Units may include decimals such as 1.5 or 2.5. Grades use 0.10 steps (1.00 – 5.00).';
     }
-    if (colName) colName.textContent = isCumulative ? 'Semester' : 'Subject';
+    if (colName) colName.textContent = isCumulative ? 'Semester (Optional)' : 'Subject (Optional)';
     if (colGrade) colGrade.textContent = isCumulative ? 'Semester GWA' : 'Grade';
     if (colUnits) colUnits.textContent = isCumulative ? 'Total units' : 'Units';
     if (addBtnLabel) addBtnLabel.textContent = isCumulative ? 'Add semester' : 'Add subject';

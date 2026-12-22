@@ -1328,6 +1328,10 @@ body.is-loading {
   color: rgba(255, 255, 255, 0.85);
 }
 
+.formula-note {
+  color: rgba(255, 255, 255, 0.54);
+}
+
 .summary-notice {
   margin-top: 12px;
   padding: 10px 12px;

@@ -3,7 +3,7 @@
 
   const APP_STARTED_AT = performance.now();
   // Keep in sync with CACHE_VERSION in sw.js on every release.
-  const APP_VERSION = 'tcgc-gwa-v33';
+  const APP_VERSION = 'tcgc-gwa-v34';
   const MAX_UNITS = 30;
   const MAX_SEMESTER_UNITS = 100;
   const MAX_SEMESTERS = 20;
@@ -16,9 +16,14 @@
   const panelStatus = document.getElementById('panelStatus');
   const computationEmpty = document.getElementById('computationEmpty');
   const computationCard = document.getElementById('computation');
+  const gwaValue = document.getElementById('gwaValue');
+  const gwaRounded = document.getElementById('gwaRounded');
+  const gwaDetail = document.getElementById('gwaDetail');
+  const scaleMarker = document.getElementById('scaleMarker');
   const tableWrap = document.getElementById('tableWrap');
   const calcTableBody = document.getElementById('calcTableBody');
   const calcTableFoot = document.getElementById('calcTableFoot');
+  const summaryNotice = document.getElementById('summaryNotice');
   const toastEl = document.getElementById('toast');
   const mrGwa = document.getElementById('mrGwa');
   const mrUnits = document.getElementById('mrUnits');
@@ -33,6 +38,9 @@
   const colGrade = document.getElementById('colGrade');
   const colUnits = document.getElementById('colUnits');
   const gwaLabel = document.getElementById('gwaLabel');
+  const resultLabel = document.getElementById('resultLabel');
+  const formulaLabel = document.getElementById('formulaLabel');
+  const formulaText = document.getElementById('formulaText');
   const mrLabel = document.getElementById('mrLabel');
   const calcTableCaption = document.getElementById('calcTableCaption');
   const tableColName = document.getElementById('tableColName');
@@ -61,6 +69,9 @@
   const headerCalcBtn = document.getElementById('headerCalcBtn');
   const headerCalcMenu = document.getElementById('headerCalcMenu');
   const headerDropdown = headerCalcBtn ? headerCalcBtn.closest('.header-dropdown') : null;
+  const footerCalcBtn = document.getElementById('footerCalcBtn');
+  const footerCalcMenu = document.getElementById('footerCalcMenu');
+  const footerDropdown = footerCalcBtn ? footerCalcBtn.closest('.footer-dropdown') : null;
 
   let rows = [];
   let semesters = [];
@@ -544,6 +555,7 @@
         <td class="num" colspan="3">${totalPoints.toFixed(2)} ÷ ${formatUnits(totalUnits)} = ${gwaText}</td>
       </tr>`;
 
+    if (computationCard) computationCard.hidden = false;
     computationEmpty.hidden = true;
     tableWrap.hidden = false;
     tableWrap.classList.remove('is-stale');
@@ -553,6 +565,7 @@
   function clearComputation(message) {
     calcTableBody.innerHTML = '';
     calcTableFoot.innerHTML = '';
+    if (computationCard) computationCard.hidden = true;
     tableWrap.hidden = true;
     tableWrap.classList.remove('is-stale');
     computationEmpty.hidden = false;
@@ -650,8 +663,49 @@
     updateCountPill();
 
     if (gwaLabel) gwaLabel.textContent = stats.isCumulative ? 'Cumulative computation' : 'Computation';
+    if (resultLabel) resultLabel.textContent = stats.isCumulative ? 'Cumulative GWA' : 'Computed GWA';
     if (mrLabel) {
       mrLabel.textContent = stats.isCumulative ? 'Cumulative GWA' : 'General weighted average';
+    }
+
+    // Computation summary result
+    if (hasGwa) {
+      const display = rounded.toFixed(3);
+      if (gwaValue.textContent !== display) {
+        gwaValue.textContent = display;
+        gwaValue.classList.remove('is-pop');
+        // Restart the pop animation.
+        void gwaValue.offsetWidth;
+        gwaValue.classList.add('is-pop');
+      }
+      gwaValue.classList.remove('is-placeholder');
+      if (stats.isCumulative) {
+        gwaDetail.textContent = `Weighted across ${stats.graded} semester${stats.graded === 1 ? '' : 's'} and ${formatUnits(stats.units)} total units.`;
+      } else {
+        gwaDetail.textContent =
+          stats.graded === rows.length
+            ? `Weighted across ${stats.graded} subject${stats.graded === 1 ? '' : 's'} and ${formatUnits(stats.units)} total units.`
+            : `Weighted across ${stats.graded} of ${rows.length} subjects and ${formatUnits(stats.units)} total units.`;
+      }
+    } else {
+      gwaValue.textContent = '0.00';
+      gwaValue.classList.add('is-placeholder');
+      gwaValue.classList.remove('is-pop');
+      if (stats.isCumulative) {
+        gwaDetail.textContent = 'Add each semester’s GWA and total units to see your Cumulative GWA.';
+      } else {
+        gwaDetail.textContent = 'Add a grade to see your weighted average.';
+      }
+    }
+
+    gwaRounded.textContent = `Two decimal places: ${hasGwa ? formatGwaTable(result) : '0.00'}`;
+
+    if (hasGwa) {
+      const ratio = Math.min(Math.max((rounded - GRADE_MIN) / (GRADE_MAX - GRADE_MIN), 0), 1);
+      scaleMarker.style.left = `${(ratio * 100).toFixed(2)}%`;
+      scaleMarker.classList.add('is-visible');
+    } else {
+      scaleMarker.classList.remove('is-visible');
     }
 
     // Mobile sticky result bar
@@ -666,9 +720,13 @@
     if (stats.invalid > 0) {
       const noun = stats.invalid === 1 ? 'entry is' : 'entries are';
       const checkText = stats.isCumulative ? 'semester GWA and total units' : 'grades and units';
+      summaryNotice.textContent = `${stats.invalid} ${noun} excluded from the total — check the highlighted ${checkText}.`;
+      summaryNotice.hidden = false;
       panelStatus.dataset.tone = 'error';
       panelStatus.textContent = `${stats.invalid} ${noun} excluded. Fix the highlighted fields to include ${stats.invalid === 1 ? 'it' : 'them'}.`;
     } else {
+      summaryNotice.hidden = true;
+      summaryNotice.textContent = '';
       delete panelStatus.dataset.tone;
       panelStatus.textContent = '';
     }
@@ -725,7 +783,14 @@
     if (tableColGwa) tableColGwa.textContent = isCumulative ? 'GWA' : 'Grade';
     if (tableColUnits) tableColUnits.textContent = 'Units';
     if (gwaLabel) gwaLabel.textContent = isCumulative ? 'Cumulative computation' : 'Computation';
+    if (resultLabel) resultLabel.textContent = isCumulative ? 'Cumulative GWA' : 'Computed GWA';
     if (mrLabel) mrLabel.textContent = isCumulative ? 'Cumulative GWA' : 'General weighted average';
+    if (formulaLabel) formulaLabel.textContent = isCumulative ? 'Cumulative GWA' : 'GWA';
+    if (formulaText) {
+      formulaText.textContent = isCumulative
+        ? '= Σ(semester GWA × total units) ÷ Σ total units'
+        : '= Σ(grade × units) ÷ Σ units';
+    }
     updateCalcBtnLabel();
   }
 
@@ -798,6 +863,7 @@
 
   function revealComputation() {
     if (!computationCard) return;
+    computationCard.hidden = false;
     const prefersReduced =
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1290,6 +1356,7 @@
   headerDropdownApi = setupCalcDropdown(headerCalcBtn, headerCalcMenu, headerDropdown, () => {
     closeMobileNav();
   });
+  setupCalcDropdown(footerCalcBtn, footerCalcMenu, footerDropdown);
 
   if (navToggle && siteHeader && headerNav) {
     navToggle.addEventListener('click', (event) => {

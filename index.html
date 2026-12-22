@@ -98,8 +98,7 @@
       <h1 id="pageTitle">GWA Calculator – Works Online and Offline</h1>
     </section>
     <div class="layout">
-      <div class="main-col">
-        <section class="card calc-card" id="calculator" tabindex="-1" aria-labelledby="calcTitle">
+      <section class="card calc-card" id="calculator" tabindex="-1" aria-labelledby="calcTitle">
         <div class="card-head">
           <div class="card-head-text">
             <h2 id="calcTitle">Subject grades</h2>
@@ -136,66 +135,66 @@
           <button class="btn btn-danger-link" id="clearBtn" type="button">Reset</button>
           <p class="hint" id="hintText">Tip: press <kbd>Enter</kbd> in the units field to add the next subject, then press Calculate.</p>
         </div>
-        </section>
 
-        <section class="card computation-card" id="computation" aria-labelledby="gwaLabel">
-          <div class="computation-head">
-            <h2 class="computation-title" id="gwaLabel">Computation</h2>
+        <section class="calc-summary" id="computation" aria-labelledby="gwaLabel" hidden>
+          <div class="calc-summary-head">
+            <h2 class="calc-summary-title" id="gwaLabel">Computation</h2>
+            <p class="summary-label gwa-label" id="resultLabel">Computed GWA</p>
           </div>
-          <div class="computation">
-            <p class="computation-empty" id="computationEmpty">Press Calculate GWA to generate the computation table.</p>
-            <div class="table-wrap" id="tableWrap" role="region" aria-label="Computation per subject" hidden>
-              <table class="calc-table">
-                <caption class="sr-only" id="calcTableCaption">Quality points per subject and totals</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" id="tableColName">Subject</th>
-                    <th scope="col" class="num" id="tableColGwa">Grade</th>
-                    <th scope="col" class="num" id="tableColUnits">Units</th>
-                    <th scope="col" class="num">Total</th>
-                  </tr>
-                </thead>
-                <tbody id="calcTableBody"></tbody>
-                <tfoot id="calcTableFoot"></tfoot>
-              </table>
+
+          <div class="calc-summary-grid">
+            <div class="computation">
+              <p class="computation-empty" id="computationEmpty">Press Calculate GWA to generate the computation table.</p>
+              <div class="table-wrap" id="tableWrap" role="region" aria-label="Computation per subject" hidden>
+                <table class="calc-table">
+                  <caption class="sr-only" id="calcTableCaption">Quality points per subject and totals</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" id="tableColName">Subject</th>
+                      <th scope="col" class="num" id="tableColGwa">Grade</th>
+                      <th scope="col" class="num" id="tableColUnits">Units</th>
+                      <th scope="col" class="num">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="calcTableBody"></tbody>
+                  <tfoot id="calcTableFoot"></tfoot>
+                </table>
+              </div>
+            </div>
+
+            <div class="summary-result">
+              <div class="gwa-display">
+                <span class="gwa-number" id="gwaValue">0.00</span>
+                <span class="gwa-denom">/ 5.00</span>
+              </div>
+              <p class="gwa-rounded" id="gwaRounded">Two decimal places: 0.00</p>
+              <p class="gwa-detail" id="gwaDetail">Add a grade to see your weighted average.</p>
+
+              <div class="scale" aria-hidden="true">
+                <div class="scale-track">
+                  <span class="scale-marker" id="scaleMarker"></span>
+                </div>
+                <div class="scale-labels">
+                  <span>1.00</span>
+                  <span>3.00</span>
+                  <span>5.00</span>
+                </div>
+              </div>
+
+              <p class="formula"><span class="formula-label" id="formulaLabel">GWA</span> <span id="formulaText">= Σ(grade × units) ÷ Σ units</span></p>
+              <p class="summary-notice" id="summaryNotice" hidden></p>
+              <p class="summary-disclaimer">The academic standing of your General Weighted Average (GWA) is determined by your institute's retention policies.</p>
             </div>
           </div>
         </section>
-      </div>
-
-      <aside class="side">
-        <section class="card summary-card" aria-labelledby="resultLabel">
-          <p class="summary-label gwa-label" id="resultLabel">Computed GWA</p>
-          <div class="gwa-display">
-            <span class="gwa-number" id="gwaValue">0.00</span>
-            <span class="gwa-denom">/ 5.00</span>
-          </div>
-          <p class="gwa-rounded" id="gwaRounded">Two decimal places: 0.00</p>
-          <p class="gwa-detail" id="gwaDetail">Add a grade to see your weighted average.</p>
-
-          <div class="scale" aria-hidden="true">
-            <div class="scale-track">
-              <span class="scale-marker" id="scaleMarker"></span>
-            </div>
-            <div class="scale-labels">
-              <span>1.00</span>
-              <span>3.00</span>
-              <span>5.00</span>
-            </div>
-          </div>
-
-          <p class="formula"><span class="formula-label" id="formulaLabel">GWA</span> <span id="formulaText">= Σ(grade × units) ÷ Σ units</span></p>
-          <p class="summary-notice" id="summaryNotice" hidden></p>
-          <p class="summary-disclaimer">The academic standing of your General Weighted Average (GWA) is determined by your institute's retention policies.</p>
-        </section>
-      </aside>
+      </section>
     </div>
 
     <section class="guide" id="guide" aria-labelledby="guideTitle">
       <div class="guide-head">
         <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Guide</p>
         <h2 id="guideTitle">How to use the calculator</h2>
-        <p>Two ways to compute your GWA. Pick a calculator from the Calculator menu in the header or footer, fill in the fields, then press the solve button to see the computation table below the calculator.</p>
+        <p>Two ways to compute your GWA. Pick a calculator from the Calculator menu in the header or footer, fill in the fields, then press the solve button to see the computation summary inside the calculator panel.</p>
       </div>
       <div class="guide-grid">
         <article class="card guide-card">

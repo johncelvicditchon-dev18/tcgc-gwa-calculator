@@ -10,7 +10,7 @@
    old caches are removed, and open pages show the "New version available"
    update notice. */
 
-const CACHE_VERSION = 'tcgc-gwa-v38';
+const CACHE_VERSION = 'tcgc-gwa-v39';
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const CACHE_PREFIX = 'tcgc-gwa-';

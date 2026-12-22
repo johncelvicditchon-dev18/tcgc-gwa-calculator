@@ -17,7 +17,7 @@
   <meta name="twitter:title" content="TCGC GWA &amp; Cumulative GWA Calculator" />
   <meta name="twitter:description" content="Compute your Semestral GWA from subject grades or your Cumulative GWA from each semester’s GWA and total units, online or offline." />
   <meta name="twitter:image" content="https://tcgc-gwa-calculator.vercel.app/assets/icons/icon-512.png" />
-  <meta name="theme-color" content="#0a3f2a" />
+  <meta name="theme-color" content="#1d3f91" />
   <meta name="color-scheme" content="light" />
   <meta name="application-name" content="TCGC GWA" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -96,9 +96,24 @@
   <main class="shell main">
     <section class="page-intro" aria-labelledby="pageTitle">
       <h1 id="pageTitle">GWA Calculator – Works Online and Offline</h1>
+      <p class="page-lede">Compute your General Weighted Average (GWA) from subject grades and units, or your Cumulative GWA from each semester's GWA and total units — free, fast, and available online or offline.</p>
     </section>
     <div class="layout">
       <section class="card calc-card" id="calculator" tabindex="-1" aria-labelledby="calcTitle">
+        <div class="calc-banner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z" />
+            <path d="M3 12l9 4.5 9-4.5" />
+            <path d="M3 16.5L12 21l9-4.5" />
+          </svg>
+          <p class="calc-banner-text">
+            <strong class="calc-banner-title">TCGC GWA Scale</strong>
+            <span class="calc-banner-sep" aria-hidden="true">|</span>
+            <span>1.00 = Excellent</span>
+            <span>5.00 = Failed</span>
+          </p>
+        </div>
+
         <div class="card-head">
           <div class="card-head-text">
             <h2 id="calcTitle">Subject grades</h2>

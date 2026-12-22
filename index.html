@@ -156,50 +156,48 @@
             <p class="summary-label gwa-label" id="resultLabel">Computed GWA</p>
           </div>
 
-          <div class="calc-summary-grid">
-            <div class="computation">
-              <p class="computation-empty" id="computationEmpty">Press Calculate GWA to generate the computation table.</p>
-              <div class="table-wrap" id="tableWrap" role="region" aria-label="Computation per subject" hidden>
-                <table class="calc-table">
-                  <caption class="sr-only" id="calcTableCaption">Quality points per subject and totals</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col" id="tableColName">Subject</th>
-                      <th scope="col" class="num" id="tableColGwa">Grade</th>
-                      <th scope="col" class="num" id="tableColUnits">Units</th>
-                      <th scope="col" class="num">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody id="calcTableBody"></tbody>
-                  <tfoot id="calcTableFoot"></tfoot>
-                </table>
-              </div>
+          <div class="summary-result">
+            <div class="gwa-display">
+              <span class="gwa-number" id="gwaValue">0.00</span>
+              <span class="gwa-denom">/ 5.00</span>
             </div>
+            <p class="gwa-rounded" id="gwaRounded">Two decimal places: 0.00</p>
+            <p class="gwa-detail" id="gwaDetail">Add a grade to see your weighted average.</p>
 
-            <div class="summary-result">
-              <div class="gwa-display">
-                <span class="gwa-number" id="gwaValue">0.00</span>
-                <span class="gwa-denom">/ 5.00</span>
+            <div class="scale" aria-hidden="true">
+              <div class="scale-track">
+                <span class="scale-marker" id="scaleMarker"></span>
               </div>
-              <p class="gwa-rounded" id="gwaRounded">Two decimal places: 0.00</p>
-              <p class="gwa-detail" id="gwaDetail">Add a grade to see your weighted average.</p>
-
-              <div class="scale" aria-hidden="true">
-                <div class="scale-track">
-                  <span class="scale-marker" id="scaleMarker"></span>
-                </div>
-                <div class="scale-labels">
-                  <span>1.00</span>
-                  <span>3.00</span>
-                  <span>5.00</span>
-                </div>
+              <div class="scale-labels">
+                <span>1.00</span>
+                <span>3.00</span>
+                <span>5.00</span>
               </div>
-
-              <p class="formula"><span class="formula-label" id="formulaLabel">GWA</span> <span id="formulaText">= Σ(grade × units) ÷ Σ units</span></p>
-              <p class="summary-notice" id="summaryNotice" hidden></p>
-              <p class="summary-disclaimer">The academic standing of your General Weighted Average (GWA) is determined by your institute's retention policies.</p>
             </div>
           </div>
+
+          <div class="computation">
+            <p class="computation-empty" id="computationEmpty">Press Calculate GWA to generate the computation table.</p>
+            <div class="table-wrap" id="tableWrap" role="region" aria-label="Computation per subject" hidden>
+              <table class="calc-table">
+                <caption class="sr-only" id="calcTableCaption">Quality points per subject and totals</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" id="tableColName">Subject</th>
+                    <th scope="col" class="num" id="tableColGwa">Grade</th>
+                    <th scope="col" class="num" id="tableColUnits">Units</th>
+                    <th scope="col" class="num">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="calcTableBody"></tbody>
+                <tfoot id="calcTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <p class="formula"><span class="formula-label" id="formulaLabel">GWA</span> <span id="formulaText">= Σ(grade × units) ÷ Σ units</span></p>
+          <p class="summary-notice" id="summaryNotice" hidden></p>
+          <p class="summary-disclaimer">The academic standing of your General Weighted Average (GWA) is determined by your institute's retention policies.</p>
         </section>
       </section>
     </div>
